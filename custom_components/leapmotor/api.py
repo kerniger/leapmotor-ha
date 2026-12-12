@@ -2044,7 +2044,8 @@ def normalize_vehicle(
     config = status_data.get("config") or {}
     charge_plan = config.get("3") or _charge_plan_from_named_status(status_data)
     charge_plan = charge_plan if isinstance(charge_plan, dict) else {}
-    t03 = str(vehicle.car_type or "").strip().upper() == "T03"
+    model = str(vehicle.car_type or "").strip().upper()
+    t03 = model == "T03"
     paused_connector = (
         t03 and not _vehicle_precludes_charging(signal)
         and _safe_int(signal.get("1149")) == 0
@@ -2052,6 +2053,18 @@ def normalize_vehicle(
         and _safe_float(signal.get("1178")) == 0
         and _safe_int(signal.get("1200")) == 0
     )
+    if model == "B10" and signal.get("3235") is None:
+        # On a B10 BEV waiting for AC power, 1149 can drop to zero while
+        # 47 still tracks the cable (#87). This is not evidence of charging.
+        current = _safe_float(signal.get("1178"))
+        paused_connector = (
+            not _vehicle_precludes_charging(signal)
+            and _safe_int(signal.get("1149")) == 0
+            and _safe_int(signal.get("47")) == 1
+            and _safe_int(signal.get("1197")) == 0
+            and current is not None and abs(current) < 1.0
+            and signal.get("1200") in (None, 0, "0")
+        )
     schedule_enabled = _safe_int(charge_plan.get("isEnable"))
     schedule_enabled = schedule_enabled if schedule_enabled in (0, 1) else None
     mileage_data = (mileage_json or {}).get("data") or {}
