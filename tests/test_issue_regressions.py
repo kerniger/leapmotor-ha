@@ -137,6 +137,37 @@ class OctoberChargingTests(unittest.TestCase):
         return api.normalize_vehicle(api.Vehicle("SYNTHETIC", None, model, None, False),
                                      {"data": {"signal": signals}}, None)["charging"]
 
+    def test_b10_idle_ac_cable_and_unplugged_snapshots(self):
+        # Both snapshots in #87 have 1149=0. Only the first has a cable.
+        idle = {"47": 1, "1149": 0, "1178": 0.0, "1200": None, "1197": 0, "3736": 0}
+        for signals, expected in (
+            (idle, (True, False, "plugged_in")),
+            ({**idle, "47": 0, "1178": 0.4}, (False, False, "unplugged")),
+            ({**idle, "1149": 2, "1178": -8, "1200": 60}, (True, True, "charging")),
+        ):
+            with self.subTest(signals=signals):
+                result = self.normalize("B10", **signals)
+                self.assertEqual(
+                    (result["is_plugged_in"], result["is_charging"], result["connection_state"]),
+                    expected,
+                )
+
+    def test_b10_idle_ac_exception_rejects_conflicting_signals(self):
+        idle = {"47": 1, "1149": 0, "1178": 0, "1200": None, "1197": 0, "3736": 0}
+        for key, value in (
+            ("47", None), ("47", 0), ("47", 2), ("1149", 5), ("1197", 1),
+            ("1178", None), ("1178", -1), ("1200", 5), ("1258", 1),
+            ("1010", 3), ("1319", 10), ("3235", 0),
+        ):
+            with self.subTest(key=key, value=value):
+                result = self.normalize("B10", **{**idle, key: value})
+                self.assertFalse(result["is_plugged_in"])
+                self.assertFalse(result["is_charging"])
+                self.assertEqual(result["connection_state"], "unplugged")
+        for model in ("T03", "C10", "B05", None):
+            with self.subTest(model=model):
+                self.assertEqual(self.normalize(model, **idle)["connection_state"], "unplugged")
+
     def test_t03_wallbox_pause_is_connected_idle_without_claiming_dc(self):
         result = self.normalize(**{"47": 0, "1149": 0, "1178": 0, "1197": 1, "1200": 0})
         self.assertTrue(result["is_plugged_in"])
