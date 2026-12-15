@@ -183,11 +183,6 @@ class LeapmotorActionButton(CoordinatorEntity[LeapmotorDataUpdateCoordinator], B
         return self.coordinator.data["vehicles"][self.vin]
 
     @property
-    def available(self) -> bool:
-        """Return button availability."""
-        return super().available and self.coordinator.operation_password_configured(self.vin)
-
-    @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return control metadata."""
         vehicle = self.vehicle_data["vehicle"]

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect Leapmotor",
-        "description": "Sets up Leapmotor vehicle data. App certificate and app private key are required for login; paste or upload them here, or place them as app_cert.pem and app_key.pem in /config/leapmotor first. The vehicle PIN is optional; without it only read-only data works, not remote control. ABRP live data is optional; use your ABRP Generic token from the ABRP vehicle live-data setup. Unofficial integration: use at your own risk; no liability for account restrictions, API changes, or vehicle consequences.",
+        "description": "Sets up Leapmotor vehicle data. App certificate and app private key are required for login; paste or upload them here, or place them as app_cert.pem and app_key.pem in /config/leapmotor first. The vehicle PIN is optional. Leave it empty to enter the PIN when locking or unlocking and on leapmotor actions; a stored PIN keeps one-tap control. ABRP live data is optional; use your ABRP Generic token from the ABRP vehicle live-data setup. Unofficial integration: use at your own risk; no liability for account restrictions, API changes, or vehicle consequences.",
         "data": {
           "username": "Username / email",
           "password": "Password",
@@ -19,6 +19,7 @@
           "abrp_token": "ABRP Generic token"
         },
         "data_description": {
+          "operation_password": "Stored PIN for one-tap controls. Leave empty to enter the PIN when locking, unlocking, or calling a leapmotor action. Read-only data never needs a PIN.",
           "eco_polling_enabled": "Use the slower eco interval only while every vehicle is clearly locked, parked, and unplugged.",
           "eco_scan_interval": "Polling interval used in eco mode. It is automatically clamped to at least the normal update interval."
         },
@@ -55,7 +56,7 @@
       },
       "account": {
         "title": "Connect Leapmotor account",
-        "description": "Enter your Leapmotor account credentials. The vehicle PIN is optional; without it only read-only data works, not remote control. ABRP live data is optional and only needs your ABRP Generic token.",
+        "description": "Enter your Leapmotor account credentials. The vehicle PIN is optional. Leave it empty to enter the PIN when locking or unlocking and on leapmotor actions; a stored PIN keeps one-tap control. ABRP live data is optional and only needs your ABRP Generic token.",
         "data": {
           "username": "Username / email",
           "password": "Password",
@@ -67,6 +68,7 @@
           "abrp_token": "ABRP Generic token"
         },
         "data_description": {
+          "operation_password": "Stored PIN for one-tap controls. Leave empty to enter the PIN when locking, unlocking, or calling a leapmotor action. Read-only data never needs a PIN.",
           "eco_polling_enabled": "Use the slower eco interval only while every vehicle is clearly locked, parked, and unplugged.",
           "eco_scan_interval": "Polling interval used in eco mode. It is automatically clamped to at least the normal update interval."
         }
@@ -163,7 +165,7 @@
         },
         "vehicle": {
           "title": "Configure vehicle",
-          "description": "The PIN and ABRP token apply only to this vehicle.",
+          "description": "The PIN and ABRP token apply only to this vehicle. Leave the PIN empty to enter it when you lock, unlock, or run a leapmotor action.",
           "data": {
             "operation_password": "Vehicle PIN (optional, for control)",
             "abrp_enabled": "Enable ABRP live data",
@@ -172,7 +174,7 @@
         },
         "reconfigure": {
           "title": "Configure {vehicle}",
-          "description": "Change the PIN and ABRP token for this vehicle only.",
+          "description": "Change the PIN and ABRP token for this vehicle only. Leave the PIN empty to enter it when you use a control.",
           "data": {
             "operation_password": "Vehicle PIN (optional, for control)",
             "abrp_enabled": "Enable ABRP live data",
@@ -692,6 +694,7 @@
           "abrp_token": "ABRP Generic token"
         },
         "data_description": {
+          "operation_password": "Stored PIN for one-tap controls. Leave empty to enter the PIN when locking, unlocking, or calling a leapmotor action. Read-only data never needs a PIN.",
           "eco_polling_enabled": "Use the slower eco interval only while every vehicle is clearly locked, parked, and unplugged.",
           "eco_scan_interval": "Polling interval used in eco mode. It is automatically clamped to at least the normal update interval."
         }
@@ -711,7 +714,7 @@
   "services": {
     "set_climate": {
       "name": "Set climate",
-      "description": "Send a parameterised climate command to the vehicle. Requires PIN.",
+      "description": "Send a parameterised climate command to the vehicle. Uses a stored PIN, or pin for this call only.",
       "fields": {
         "mode": {
           "name": "Mode",
@@ -732,6 +735,10 @@
         "windshield_defrost": {
           "name": "Windshield defrost",
           "description": "Enable front windshield defrost. Default false."
+        },
+        "pin": {
+          "name": "Vehicle PIN",
+          "description": "Optional PIN for this call only. Required when no PIN is stored. Not saved or logged."
         },
         "vin": {
           "name": "VIN",

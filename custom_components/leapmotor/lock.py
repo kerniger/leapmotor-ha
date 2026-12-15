@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.components.lock import LockEntity
+from homeassistant.components.lock import CodeFormat, LockEntity
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_CODE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -78,9 +79,14 @@ class LeapmotorVehicleLock(CoordinatorEntity[LeapmotorDataUpdateCoordinator], Lo
         return self.coordinator.data["vehicles"][self.vin]
 
     @property
-    def available(self) -> bool:
-        """Return entity availability."""
-        return super().available
+    def code_format(self) -> CodeFormat | None:
+        """Prompt for a PIN in the lock dialog when none is stored.
+
+        A stored PIN keeps the previous one-tap lock and unlock behavior.
+        """
+        if self.coordinator.operation_password_configured(self.vin):
+            return None
+        return CodeFormat.NUMBER
 
     @property
     def is_locked(self) -> bool | None:
@@ -116,11 +122,29 @@ class LeapmotorVehicleLock(CoordinatorEntity[LeapmotorDataUpdateCoordinator], Lo
 
     async def async_lock(self, **kwargs: Any) -> None:
         """Lock the vehicle."""
-        await async_execute_remote_action(self.coordinator, self.vin, LOCK_ACTION)
+        await async_execute_remote_action(
+            self.coordinator,
+            self.vin,
+            LOCK_ACTION,
+            operation_password=_lock_code(kwargs.get(ATTR_CODE)),
+        )
 
     async def async_unlock(self, **kwargs: Any) -> None:
         """Unlock the vehicle."""
-        await async_execute_remote_action(self.coordinator, self.vin, UNLOCK_ACTION)
+        await async_execute_remote_action(
+            self.coordinator,
+            self.vin,
+            UNLOCK_ACTION,
+            operation_password=_lock_code(kwargs.get(ATTR_CODE)),
+        )
+
+
+def _lock_code(code: Any) -> str | None:
+    """Return the dialog PIN without logging it."""
+    if not isinstance(code, str):
+        return None
+    stripped = code.strip()
+    return stripped or None
 
 
 def _suggested_object_id(vehicle: dict[str, Any], slug: str) -> str:

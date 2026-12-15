@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Ligar ao Leapmotor",
-        "description": "Configura os dados do veículo Leapmotor. O certificado e a chave privada da aplicação são necessários para iniciar sessão; cole-os ou carregue-os aqui, ou coloque-os como app_cert.pem e app_key.pem em /config/leapmotor. O PIN do veículo é opcional; sem ele apenas funcionam os dados só de leitura, não o controlo remoto. Os dados em direto do ABRP são opcionais; utilize o token genérico do ABRP obtido na configuração de dados em direto do veículo. Integração não oficial: utilize por sua conta e risco; não é assumida qualquer responsabilidade por restrições da conta, alterações da API ou consequências para o veículo.",
+        "description": "Configura os dados do veículo Leapmotor. O certificado e a chave privada da aplicação são necessários para iniciar sessão; cole-os ou carregue-os aqui, ou coloque-os como app_cert.pem e app_key.pem em /config/leapmotor. O PIN do veículo é opcional. Sem um PIN guardado, o trinco pede-o ao usar e as ações leapmotor aceitam o campo pin; um PIN guardado mantém o controlo num toque. Os dados em direto do ABRP são opcionais; utilize o token genérico do ABRP obtido na configuração de dados em direto do veículo. Integração não oficial: utilize por sua conta e risco; não é assumida qualquer responsabilidade por restrições da conta, alterações da API ou consequências para o veículo.",
         "data": {
           "username": "Nome de utilizador / e-mail",
           "password": "Palavra-passe",
@@ -25,7 +25,7 @@
       },
       "init": {
         "title": "Opções do Leapmotor",
-        "description": "Altere o certificado, o PIN do veículo, o intervalo de atualização e o envio opcional de dados em direto para o ABRP. O certificado e a chave privada da aplicação são necessários para iniciar sessão e são guardados como /config/leapmotor/app_cert.pem e /config/leapmotor/app_key.pem. Sem um PIN, as ações de controlo remoto permanecem desativadas.",
+        "description": "Altere o certificado, o PIN do veículo, o intervalo de atualização e o envio opcional de dados em direto para o ABRP. O certificado e a chave privada da aplicação são necessários para iniciar sessão e são guardados como /config/leapmotor/app_cert.pem e /config/leapmotor/app_key.pem. Sem um PIN guardado, o trinco pede o PIN ao usar e as outras ações aceitam o campo pin.",
         "data": {
           "app_cert_file": "Carregar app_cert.pem (certificado)",
           "app_key_file": "Carregar app_key.pem (chave privada)",
@@ -51,7 +51,7 @@
       },
       "account": {
         "title": "Ligar à conta Leapmotor",
-        "description": "Introduza as credenciais da sua conta Leapmotor. O PIN do veículo é opcional; sem ele apenas funcionam os dados só de leitura, não o controlo remoto. Os dados em direto do ABRP são opcionais e apenas necessitam do seu token genérico do ABRP.",
+        "description": "Introduza as credenciais da sua conta Leapmotor. O PIN do veículo é opcional. Sem um PIN guardado, o trinco pede-o ao usar e as ações leapmotor aceitam o campo pin; um PIN guardado mantém o controlo num toque. Os dados em direto do ABRP são opcionais e apenas necessitam do seu token genérico do ABRP.",
         "data": {
           "username": "Nome de utilizador / e-mail",
           "password": "Palavra-passe",
@@ -298,7 +298,7 @@
     "step": {
       "init": {
         "title": "Opções do Leapmotor",
-        "description": "Altere o certificado, o PIN do veículo, o intervalo de atualização e o envio opcional de dados em direto para o ABRP. O certificado e a chave privada da aplicação são necessários para iniciar sessão e são guardados como /config/leapmotor/app_cert.pem e /config/leapmotor/app_key.pem. Sem um PIN, as ações de controlo remoto permanecem desativadas.",
+        "description": "Altere o certificado, o PIN do veículo, o intervalo de atualização e o envio opcional de dados em direto para o ABRP. O certificado e a chave privada da aplicação são necessários para iniciar sessão e são guardados como /config/leapmotor/app_cert.pem e /config/leapmotor/app_key.pem. Sem um PIN guardado, o trinco pede o PIN ao usar e as outras ações aceitam o campo pin.",
         "data": {
           "app_cert_file": "Carregar app_cert.pem (certificado)",
           "app_key_file": "Carregar app_key.pem (chave privada)",
@@ -321,7 +321,7 @@
   "services": {
     "set_climate": {
       "name": "Definir climatização",
-      "description": "Envia um comando parametrizado de climatização para o veículo. Requer PIN.",
+      "description": "Envia um comando parametrizado de climatização para o veículo. Usa um PIN guardado ou o campo pin apenas nesta chamada.",
       "fields": {
         "mode": {
           "name": "Modo",
@@ -342,6 +342,10 @@
         "windshield_defrost": {
           "name": "Desembaciar para-brisas",
           "description": "Ativa o desembaciamento do para-brisas dianteiro. Predefinição: desativado."
+        },
+        "pin": {
+          "name": "PIN do veículo",
+          "description": "PIN opcional apenas para esta chamada. Obrigatório quando não há um PIN guardado. Não é guardado nem registado."
         },
         "vin": {
           "name": "VIN",
