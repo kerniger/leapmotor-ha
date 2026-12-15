@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connecter Leapmotor",
-        "description": "Configure les donnees du vehicule Leapmotor. Le certificat de l app et la cle privee sont requis pour la connexion; collez-les ou televersez-les ici, ou placez d abord app_cert.pem et app_key.pem dans /config/leapmotor. Le PIN vehicule est optionnel; sans lui seules les donnees en lecture fonctionnent, pas le controle a distance. Les donnees live ABRP sont optionnelles; utilisez votre token Generic ABRP.",
+        "description": "Configure les donnees du vehicule Leapmotor. Le certificat de l app et la cle privee sont requis pour la connexion; collez-les ou televersez-les ici, ou placez d abord app_cert.pem et app_key.pem dans /config/leapmotor. Le PIN vehicule est optionnel. Sans PIN enregistre, le verrouillage le demande a l usage et les actions leapmotor acceptent le champ pin; un PIN enregistre garde la commande en un geste. Les donnees live ABRP sont optionnelles; utilisez votre token Generic ABRP.",
         "data": {
           "username": "Nom d'utilisateur / e-mail",
           "password": "Mot de passe",
@@ -25,7 +25,7 @@
       },
       "init": {
         "title": "Options Leapmotor",
-        "description": "Modifiez le certificat, la cle privee, le PIN vehicule, l intervalle de mise a jour et l envoi optionnel des donnees live ABRP. Le certificat et la cle sont stockes comme /config/leapmotor/app_cert.pem et /config/leapmotor/app_key.pem. Sans PIN, les actions de controle a distance restent desactivees.",
+        "description": "Modifiez le certificat, la cle privee, le PIN vehicule, l intervalle de mise a jour et l envoi optionnel des donnees live ABRP. Le certificat et la cle sont stockes comme /config/leapmotor/app_cert.pem et /config/leapmotor/app_key.pem. Sans PIN enregistre, le verrouillage demande le PIN a l usage et les autres actions acceptent le champ pin.",
         "data": {
           "app_cert_file": "Televerser app_cert.pem (certificat)",
           "app_key_file": "Televerser app_key.pem (cle privee)",
@@ -51,7 +51,7 @@
       },
       "account": {
         "title": "Connecter le compte Leapmotor",
-        "description": "Saisissez vos identifiants Leapmotor. Le PIN vehicule est optionnel; sans lui seules les donnees en lecture fonctionnent, pas le controle a distance. Les donnees live ABRP sont optionnelles et necessitent seulement votre token Generic ABRP.",
+        "description": "Saisissez vos identifiants Leapmotor. Le PIN vehicule est optionnel. Sans PIN enregistre, le verrouillage le demande a l usage et les actions leapmotor acceptent le champ pin; un PIN enregistre garde la commande en un geste. Les donnees live ABRP sont optionnelles et necessitent seulement votre token Generic ABRP.",
         "data": {
           "username": "Nom d'utilisateur / e-mail",
           "password": "Mot de passe",
@@ -594,7 +594,7 @@
     "step": {
       "init": {
         "title": "Options Leapmotor",
-        "description": "Modifiez le certificat, la cle privee, le PIN vehicule, l intervalle de mise a jour et l envoi optionnel des donnees live ABRP. Le certificat et la cle sont stockes comme /config/leapmotor/app_cert.pem et /config/leapmotor/app_key.pem. Sans PIN, les actions de controle a distance restent desactivees.",
+        "description": "Modifiez le certificat, la cle privee, le PIN vehicule, l intervalle de mise a jour et l envoi optionnel des donnees live ABRP. Le certificat et la cle sont stockes comme /config/leapmotor/app_cert.pem et /config/leapmotor/app_key.pem. Sans PIN enregistre, le verrouillage demande le PIN a l usage et les autres actions acceptent le champ pin.",
         "data": {
           "app_cert_file": "Televerser app_cert.pem (certificat)",
           "app_key_file": "Televerser app_key.pem (cle privee)",
@@ -617,7 +617,7 @@
   "services": {
     "set_climate": {
       "name": "Regler la climatisation",
-      "description": "Envoie une commande de climatisation parametree au vehicule. PIN requis.",
+      "description": "Envoie une commande de climatisation parametree au vehicule. Utilise un PIN enregistre ou le champ pin pour cet appel seulement.",
       "fields": {
         "mode": {
           "name": "Mode",
@@ -638,6 +638,10 @@
         "windshield_defrost": {
           "name": "Degivrage pare-brise",
           "description": "Activer le degivrage du pare-brise avant. Defaut false."
+        },
+        "pin": {
+          "name": "PIN vehicule",
+          "description": "PIN optionnel pour cet appel seulement. Requis si aucun PIN n est enregistre. Il n est ni enregistre ni journalise."
         },
         "vin": {
           "name": "VIN",

@@ -152,7 +152,8 @@ stored outside `custom_components`, so HACS updates do not remove them.
 
 The certificate files are app/client-level material, not user-specific account
 credentials. Your normal Leapmotor username/password are still required. A
-Vehicle PIN is optional and only needed for remote-control actions.
+Vehicle PIN is optional. Leave it empty to enter the PIN when you use a
+control, or store it for one-tap controls.
 
 Recommended account setup: create a second Leapmotor account, share the vehicle
 to it in the official app, and use that shared account in Home Assistant. Using
@@ -190,9 +191,12 @@ integration from `Settings -> Devices & services`.
 
 - Email/password are required.
 - App certificate/private key are required.
-- Vehicle PIN is optional for setup; without it the respective vehicle stays
-  read-only. In 0.7, each vehicle has its own PIN setting below the Leapmotor
-  account entry.
+- Vehicle PIN is optional and configured per vehicle below the Leapmotor
+  account entry. Leave it empty to keep the PIN out of Home Assistant config:
+  the lock asks for it when you lock or unlock, and other controls accept it
+  on the matching `leapmotor` action. A stored PIN keeps the previous one-tap
+  behavior. Read-only data never needs a PIN. The integration does not save or
+  log a PIN entered for a single action.
 - ABRP live data is optional and configured separately per vehicle using that
   vehicle's ABRP Generic Token.
 - Update intervals are configured in minutes. Runtime diagnostics expose the
@@ -225,11 +229,20 @@ integration from `Settings -> Devices & services`.
 
 ## Services
 
-The integration exposes services under `leapmotor.*`. Vehicle-targeted services
-accept either `vin` or an existing Leapmotor `entity_id`. Services that
-physically control the vehicle require the configured Vehicle PIN. Availability
-can still depend on model, vehicle state, account rights, and shared-car
-permissions.
+The integration exposes actions under `leapmotor.*`. Vehicle-targeted actions
+accept either `vin` or an existing Leapmotor `entity_id`. Actions that
+physically control the vehicle need a Vehicle PIN. When a PIN is stored, omit
+`pin` and the action behaves as before. When no PIN is stored, pass `pin` for
+that call only; it is not written to the integration config or logged by this
+integration. The lock entity also accepts the PIN from the Home Assistant lock
+dialog (`code` on `lock.lock` / `lock.unlock`). Button, switch, and number
+cards cannot ask for a PIN, so use the matching `leapmotor` action when no PIN
+is stored. Availability can still depend on model, vehicle state, account
+rights, and shared-car permissions.
+
+A PIN typed into an automation or script is saved with that automation, and
+Home Assistant can keep it in a trace. Use the lock dialog for interactive
+lock and unlock when the PIN should not be stored.
 
 | Service | PIN required | Purpose |
 |---|---:|---|
@@ -247,6 +260,11 @@ permissions.
 | `leapmotor.quick_cool` / `leapmotor.quick_heat` | yes | Climate quick profiles |
 | `leapmotor.windshield_defrost` | yes | Windshield defrost |
 | `leapmotor.set_charge_limit` | yes | Set charge limit |
+| `leapmotor.set_charging_schedule` | yes | Enable or disable the current charging schedule |
+| `leapmotor.set_battery_preheat` | yes | Turn battery preheating on or off |
+| `leapmotor.set_steering_wheel_heat` | yes | Turn steering-wheel heating on or off |
+| `leapmotor.set_mirror_heat` | yes | Turn mirror heating on or off |
+| `leapmotor.set_seat_comfort` | yes | Set seat heating or ventilation |
 | `leapmotor.send_destination` | no | Send destination to navigation |
 | `leapmotor.export_diagnostics` | no | Write redacted support JSON |
 
@@ -264,12 +282,18 @@ vehicle preparation command. They can combine climate, front-seat heating or
 ventilation, steering-wheel heating, mirror heating, and an optional navigation
 destination. Schedule writes replace all prepare-car schedules with one entry;
 `cancel_prepare_car_schedule` sends an empty schedule list.
-Battery preheating is exposed as a stateful `switch` instead of a one-shot
-service/button, so it can be turned on and off from Home Assistant.
-`set_charge_limit` requires `charge_limit_percent`. `send_destination` requires
+Battery preheating, steering-wheel heat, mirror heat, seat comfort, and the
+charging schedule remain stateful entities. When no PIN is stored, change them
+with `leapmotor.set_battery_preheat`, `leapmotor.set_steering_wheel_heat`,
+`leapmotor.set_mirror_heat`, `leapmotor.set_seat_comfort`, or
+`leapmotor.set_charging_schedule`.
+`set_charge_limit` requires `charge_limit_percent`. `set_charging_schedule`,
+`set_battery_preheat`, `set_steering_wheel_heat`, and `set_mirror_heat` require
+`enabled`. `set_seat_comfort` requires `position` (`driver` or `passenger`),
+`mode` (`heat` or `ventilation`), and `level` (`0` to `3`). `send_destination` requires
 `name`, `latitude`, and `longitude`; `address` is optional.
 
-Disable the charging schedule:
+Disable the charging schedule when a PIN is stored:
 
 ```yaml
 action: switch.turn_off
@@ -277,12 +301,23 @@ target:
   entity_id: switch.c10_charging_schedule
 ```
 
-Unlock the charging connector:
+Disable it when no PIN is stored:
+
+```yaml
+action: leapmotor.set_charging_schedule
+data:
+  entity_id: switch.c10_charging_schedule
+  enabled: false
+  pin: "1234"
+```
+
+Unlock the charging connector without a stored PIN:
 
 ```yaml
 action: leapmotor.unlock_charger
 data:
   entity_id: sensor.c10_battery
+  pin: "1234"
 ```
 
 Heat the cabin to 26°C:
@@ -362,8 +397,9 @@ charging power/current/voltage, odometer, and `charging_finish_time`.
 - App logout issues: use a second Leapmotor account with shared vehicle access.
 - Stale or wrong values: press `Refresh data`, check `Last refresh`, then run
   `leapmotor.export_diagnostics`.
-- Remote-control issues: configure the Vehicle PIN and check account/shared-car
-  permissions.
+- Remote-control issues: enter the Vehicle PIN in the lock dialog or on the
+  leapmotor action, or store it for one-tap controls, and check
+  account/shared-car permissions.
 
 ### Debug Logging
 
