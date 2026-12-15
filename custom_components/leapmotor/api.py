@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import contextvars
 import hashlib
 import hmac
 import json
@@ -11,9 +12,10 @@ import random
 import tempfile
 import time
 import uuid
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta, tzinfo
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 from zoneinfo import ZoneInfo
 
 import requests
@@ -100,6 +102,56 @@ from .p12 import derive_account_p12_password
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 _LOGGER = logging.getLogger(__name__)
+_ONESHOT_OPERATION_PASSWORD: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    "leapmotor_oneshot_operation_password",
+    default=None,
+)
+_MISSING_OPERATION_PASSWORD = (
+    "No vehicle PIN is available for this remote-control action."
+)
+_T = TypeVar("_T")
+
+
+def oneshot_operation_password(provided: str | None) -> str | None:
+    """Return a stripped one-shot PIN, or None when this call did not supply one."""
+    if provided is None:
+        return None
+    pin = str(provided).strip()
+    return pin or None
+
+
+def call_with_operation_password(
+    func: Callable[..., _T],
+    operation_password: str | None,
+    /,
+    *args: Any,
+    **kwargs: Any,
+) -> _T:
+    """Call func with a PIN that exists only until this call returns.
+
+    The PIN is not written to the client, config, or logs.
+    """
+    pin = oneshot_operation_password(operation_password)
+    if not pin:
+        return func(*args, **kwargs)
+    token = _ONESHOT_OPERATION_PASSWORD.set(pin)
+    try:
+        return func(*args, **kwargs)
+    finally:
+        _ONESHOT_OPERATION_PASSWORD.reset(token)
+
+
+def redact_secrets(message: str, secrets: tuple[str | None, ...]) -> str:
+    """Remove supplied secrets from an error string before it is logged or shown."""
+    redacted = message
+    for secret in secrets:
+        if secret is None:
+            continue
+        cleaned = str(secret).strip()
+        if len(cleaned) < 4:
+            continue
+        redacted = redacted.replace(cleaned, "***")
+    return redacted
 
 
 def _redact_vin_for_log(vin: str | None) -> str:
@@ -162,8 +214,34 @@ class LeapmotorApiClient:
             for vin, password in passwords.items()
         }
 
+    def _redact_pin_text(self, value: Any) -> Any:
+        """Remove known PIN values from text that may be logged or shown."""
+        if not isinstance(value, str) or not value:
+            return value
+        secrets = (
+            _ONESHOT_OPERATION_PASSWORD.get(),
+            self.operation_password,
+            *self.vehicle_operation_passwords.values(),
+        )
+        redacted = value
+        for secret in secrets:
+            if not isinstance(secret, str):
+                continue
+            cleaned = secret.strip()
+            if len(cleaned) < 4:
+                continue
+            redacted = redacted.replace(cleaned, "***")
+        return redacted
+
     def operation_password_for_vin(self, vin: str) -> str | None:
-        """Return the VIN-scoped PIN or the legacy account-wide PIN."""
+        """Return a one-shot PIN for this call, else the stored VIN or account PIN.
+
+        A one-shot PIN is taken from the current context only. It is never copied
+        onto the client.
+        """
+        override = _ONESHOT_OPERATION_PASSWORD.get()
+        if override:
+            return override
         if vin in self.vehicle_operation_passwords:
             return self.vehicle_operation_passwords[vin]
         return self.operation_password
@@ -1245,10 +1323,7 @@ class LeapmotorApiClient:
             self.login()
         self._ensure_account_cert_files()
         if not self.operation_password_for_vin(vin):
-            raise LeapmotorAuthError(
-                "No vehicle PIN configured. Read-only data works without a PIN, "
-                "but remote-control actions require it."
-            )
+            raise LeapmotorAuthError(_MISSING_OPERATION_PASSWORD)
         if action not in REMOTE_ACTION_SPECS:
             raise LeapmotorApiError(f"Remote action not configured: {action}")
 
@@ -1297,10 +1372,7 @@ class LeapmotorApiClient:
         self._ensure_account_cert_files()
         operation_password = self.operation_password_for_vin(vin)
         if not operation_password:
-            raise LeapmotorAuthError(
-                "No vehicle PIN configured. Read-only data works without a PIN, "
-                "but remote-control actions require it."
-            )
+            raise LeapmotorAuthError(_MISSING_OPERATION_PASSWORD)
         if vehicle is None:
             vehicle = self._find_vehicle_by_vin(vin)
 
@@ -1941,7 +2013,10 @@ class LeapmotorApiClient:
             data = json.loads(body)
         except ValueError as exc:
             self._record_api_result(label, status_code=status_code, code=None, message="non_json")
-            raise LeapmotorApiError(f"{label} returned non-JSON response: {body[:200]}") from exc
+            safe_body = self._redact_pin_text(body[:200])
+            raise LeapmotorApiError(f"{label} returned non-JSON response: {safe_body}") from exc
+        if isinstance(data.get("message"), str):
+            data["message"] = self._redact_pin_text(data["message"])
         self._record_api_result(
             label,
             status_code=status_code,
@@ -1949,7 +2024,7 @@ class LeapmotorApiClient:
             message=data.get("message"),
         )
         if status_code != 200 or data.get("code") != 0:
-            message = data.get("message") or body[:200]
+            message = self._redact_pin_text(data.get("message") or body[:200])
             if label == "login" and status_code == 200 and str(data.get("code")) == "302010108":
                 raise LeapmotorAuthError(f"Leapmotor login failed: {message}")
             if label == "remote verify":
@@ -1970,10 +2045,11 @@ class LeapmotorApiClient:
         message: Any,
     ) -> None:
         """Store compact API result metadata for diagnostics."""
+        safe_message = self._redact_pin_text(message)
         self.last_api_results[label] = {
             "http_status": status_code,
             "code": code,
-            "message": message,
+            "message": safe_message,
             "updated_at": time.time(),
         }
         _LOGGER.debug(
@@ -1981,7 +2057,7 @@ class LeapmotorApiClient:
             label,
             status_code,
             code,
-            message,
+            safe_message,
         )
 
     def _post_with_curl(

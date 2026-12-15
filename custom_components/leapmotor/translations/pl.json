@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Polacz Leapmotor",
-        "description": "Konfiguruje dane pojazdu Leapmotor. Certyfikat aplikacji i klucz prywatny sa wymagane do logowania; wklej je lub przeslij tutaj, albo umiesc najpierw app_cert.pem i app_key.pem w /config/leapmotor. PIN pojazdu jest opcjonalny; bez niego dzialaja tylko dane do odczytu, bez sterowania zdalnego. Dane live ABRP sa opcjonalne; uzyj tokenu Generic ABRP.",
+        "description": "Konfiguruje dane pojazdu Leapmotor. Certyfikat aplikacji i klucz prywatny sa wymagane do logowania; wklej je lub przeslij tutaj, albo umiesc najpierw app_cert.pem i app_key.pem w /config/leapmotor. PIN pojazdu jest opcjonalny. Bez zapisanego PIN blokada prosi o niego przy uzyciu, a akcje leapmotor przyjmuja pole pin; zapisany PIN zachowuje sterowanie jednym dotknieciem. Dane live ABRP sa opcjonalne; uzyj tokenu Generic ABRP.",
         "data": {
           "username": "Nazwa uzytkownika / e-mail",
           "password": "Haslo",
@@ -25,7 +25,7 @@
       },
       "init": {
         "title": "Opcje Leapmotor",
-        "description": "Zmien certyfikat, klucz prywatny, PIN pojazdu, interwal aktualizacji oraz opcjonalne wysylanie danych live ABRP. Certyfikat i klucz sa zapisywane jako /config/leapmotor/app_cert.pem i /config/leapmotor/app_key.pem. Bez PIN akcje zdalnego sterowania pozostaja wylaczone.",
+        "description": "Zmien certyfikat, klucz prywatny, PIN pojazdu, interwal aktualizacji oraz opcjonalne wysylanie danych live ABRP. Certyfikat i klucz sa zapisywane jako /config/leapmotor/app_cert.pem i /config/leapmotor/app_key.pem. Bez zapisanego PIN blokada prosi o PIN przy uzyciu, a pozostale akcje przyjmuja pole pin.",
         "data": {
           "app_cert_file": "Przeslij app_cert.pem (certyfikat)",
           "app_key_file": "Przeslij app_key.pem (klucz prywatny)",
@@ -51,7 +51,7 @@
       },
       "account": {
         "title": "Polacz konto Leapmotor",
-        "description": "Wprowadz dane konta Leapmotor. PIN pojazdu jest opcjonalny; bez niego dzialaja tylko dane do odczytu, bez sterowania zdalnego. Dane live ABRP sa opcjonalne i wymagaja tylko tokenu Generic ABRP.",
+        "description": "Wprowadz dane konta Leapmotor. PIN pojazdu jest opcjonalny. Bez zapisanego PIN blokada prosi o niego przy uzyciu, a akcje leapmotor przyjmuja pole pin; zapisany PIN zachowuje sterowanie jednym dotknieciem. Dane live ABRP sa opcjonalne i wymagaja tylko tokenu Generic ABRP.",
         "data": {
           "username": "Nazwa uzytkownika / e-mail",
           "password": "Haslo",
@@ -594,7 +594,7 @@
     "step": {
       "init": {
         "title": "Opcje Leapmotor",
-        "description": "Zmien certyfikat, klucz prywatny, PIN pojazdu, interwal aktualizacji oraz opcjonalne wysylanie danych live ABRP. Certyfikat i klucz sa zapisywane jako /config/leapmotor/app_cert.pem i /config/leapmotor/app_key.pem. Bez PIN akcje zdalnego sterowania pozostaja wylaczone.",
+        "description": "Zmien certyfikat, klucz prywatny, PIN pojazdu, interwal aktualizacji oraz opcjonalne wysylanie danych live ABRP. Certyfikat i klucz sa zapisywane jako /config/leapmotor/app_cert.pem i /config/leapmotor/app_key.pem. Bez zapisanego PIN blokada prosi o PIN przy uzyciu, a pozostale akcje przyjmuja pole pin.",
         "data": {
           "app_cert_file": "Przeslij app_cert.pem (certyfikat)",
           "app_key_file": "Przeslij app_key.pem (klucz prywatny)",
@@ -617,7 +617,7 @@
   "services": {
     "set_climate": {
       "name": "Ustaw klimatyzacje",
-      "description": "Wyslij parametryzowane polecenie klimatyzacji do pojazdu. Wymaga PIN.",
+      "description": "Wyslij parametryzowane polecenie klimatyzacji do pojazdu. Uzywa zapisanego PIN albo pola pin tylko dla tego wywolania.",
       "fields": {
         "mode": {
           "name": "Tryb",
@@ -638,6 +638,10 @@
         "windshield_defrost": {
           "name": "Odmrazanie przedniej szyby",
           "description": "Wlacz odmrazanie przedniej szyby. Domyslnie false."
+        },
+        "pin": {
+          "name": "PIN pojazdu",
+          "description": "Opcjonalny PIN tylko dla tego wywolania. Wymagany, gdy PIN nie jest zapisany. Nie jest zapisywany ani logowany."
         },
         "vin": {
           "name": "VIN",

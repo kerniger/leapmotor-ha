@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Conectar Leapmotor",
-        "description": "Configura los datos del vehiculo Leapmotor. El certificado de la app y la clave privada son obligatorios para iniciar sesion; pegalos o subelos aqui, o colocalos primero como app_cert.pem y app_key.pem en /config/leapmotor. El PIN del vehiculo es opcional; sin el solo funcionan datos de lectura, no el control remoto. Los datos en vivo de ABRP son opcionales; usa tu token Generic de ABRP.",
+        "description": "Configura los datos del vehiculo Leapmotor. El certificado de la app y la clave privada son obligatorios para iniciar sesion; pegalos o subelos aqui, o colocalos primero como app_cert.pem y app_key.pem en /config/leapmotor. El PIN del vehiculo es opcional. Sin un PIN guardado, el bloqueo lo pide al usarlo y las acciones leapmotor aceptan el campo pin; un PIN guardado mantiene el control en un toque. Los datos en vivo de ABRP son opcionales; usa tu token Generic de ABRP.",
         "data": {
           "username": "Usuario / e-mail",
           "password": "Contrasena",
@@ -25,7 +25,7 @@
       },
       "init": {
         "title": "Opciones de Leapmotor",
-        "description": "Cambia el certificado, la clave privada, el PIN del vehiculo, el intervalo de actualizacion y el envio opcional de datos en vivo a ABRP. El certificado y la clave se guardan como /config/leapmotor/app_cert.pem y /config/leapmotor/app_key.pem. Sin PIN, las acciones de control remoto permanecen desactivadas.",
+        "description": "Cambia el certificado, la clave privada, el PIN del vehiculo, el intervalo de actualizacion y el envio opcional de datos en vivo a ABRP. El certificado y la clave se guardan como /config/leapmotor/app_cert.pem y /config/leapmotor/app_key.pem. Sin un PIN guardado, el bloqueo pide el PIN al usarlo y las demas acciones aceptan el campo pin.",
         "data": {
           "app_cert_file": "Subir app_cert.pem (certificado)",
           "app_key_file": "Subir app_key.pem (clave privada)",
@@ -51,7 +51,7 @@
       },
       "account": {
         "title": "Conectar cuenta Leapmotor",
-        "description": "Introduce tus credenciales de Leapmotor. El PIN del vehiculo es opcional; sin el solo funcionan datos de lectura, no el control remoto. Los datos en vivo de ABRP son opcionales y solo requieren tu token Generic de ABRP.",
+        "description": "Introduce tus credenciales de Leapmotor. El PIN del vehiculo es opcional. Sin un PIN guardado, el bloqueo lo pide al usarlo y las acciones leapmotor aceptan el campo pin; un PIN guardado mantiene el control en un toque. Los datos en vivo de ABRP son opcionales y solo requieren tu token Generic de ABRP.",
         "data": {
           "username": "Usuario / e-mail",
           "password": "Contrasena",
@@ -594,7 +594,7 @@
     "step": {
       "init": {
         "title": "Opciones de Leapmotor",
-        "description": "Cambia el certificado, la clave privada, el PIN del vehiculo, el intervalo de actualizacion y el envio opcional de datos en vivo a ABRP. El certificado y la clave se guardan como /config/leapmotor/app_cert.pem y /config/leapmotor/app_key.pem. Sin PIN, las acciones de control remoto permanecen desactivadas.",
+        "description": "Cambia el certificado, la clave privada, el PIN del vehiculo, el intervalo de actualizacion y el envio opcional de datos en vivo a ABRP. El certificado y la clave se guardan como /config/leapmotor/app_cert.pem y /config/leapmotor/app_key.pem. Sin un PIN guardado, el bloqueo pide el PIN al usarlo y las demas acciones aceptan el campo pin.",
         "data": {
           "app_cert_file": "Subir app_cert.pem (certificado)",
           "app_key_file": "Subir app_key.pem (clave privada)",
@@ -617,7 +617,7 @@
   "services": {
     "set_climate": {
       "name": "Configurar climatizacion",
-      "description": "Envia un comando de climatizacion con parametros. Requiere PIN.",
+      "description": "Envia un comando de climatizacion con parametros. Usa un PIN guardado o el campo pin solo para esta llamada.",
       "fields": {
         "mode": {
           "name": "Modo",
@@ -638,6 +638,10 @@
         "windshield_defrost": {
           "name": "Desempañado parabrisas",
           "description": "Activar desempañado del parabrisas delantero. Predeterminado false."
+        },
+        "pin": {
+          "name": "PIN del vehiculo",
+          "description": "PIN opcional solo para esta llamada. Obligatorio si no hay un PIN guardado. No se guarda ni se registra."
         },
         "vin": {
           "name": "VIN",

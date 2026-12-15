@@ -41,12 +41,39 @@ from .lock import LOCK_ACTION, UNLOCK_ACTION
 from .remote_helpers import (
     RemoteActionSpec,
     async_execute_remote_action,
+    async_invoke_client_method,
     format_remote_error,
     resolve_target_vin,
 )
-from .vehicle_config import legacy_config_value, vehicle_subentries
+from .switch import (
+    BATTERY_PREHEAT_OFF_ACTION,
+    BATTERY_PREHEAT_ON_ACTION,
+    REARVIEW_MIRROR_HEAT_OFF_ACTION,
+    REARVIEW_MIRROR_HEAT_ON_ACTION,
+    STEERING_WHEEL_HEAT_OFF_ACTION,
+    STEERING_WHEEL_HEAT_ON_ACTION,
+)
+from .vehicle_config import (
+    legacy_config_value,
+    operation_password_for_vehicle,
+    vehicle_subentries,
+)
 
 _LOGGER = logging.getLogger(__name__)
+
+def _with_pin(schema: vol.Schema) -> vol.Schema:
+    """Accept an optional one-shot PIN on a vehicle-control service."""
+    return schema.extend({vol.Optional("pin"): str})
+
+
+def _service_pin(call: ServiceCall) -> str | None:
+    """Return the call PIN without logging or storing it."""
+    value = call.data.get("pin")
+    if not isinstance(value, str):
+        return None
+    stripped = value.strip()
+    return stripped or None
+
 
 SERVICE_FIELDS = vol.Schema(
     {
@@ -239,6 +266,24 @@ CANCEL_PREPARE_CAR_SCHEDULE_ACTION = RemoteActionSpec(
 SET_CHARGE_LIMIT_FIELDS = vol.Schema(
     {
         vol.Required("charge_limit_percent"): vol.All(vol.Coerce(int), vol.Range(min=1, max=100)),
+        vol.Optional("vin"): str,
+        vol.Optional("entity_id"): str,
+    }
+)
+
+ENABLED_FIELDS = vol.Schema(
+    {
+        vol.Required("enabled"): bool,
+        vol.Optional("vin"): str,
+        vol.Optional("entity_id"): str,
+    }
+)
+
+SET_SEAT_COMFORT_FIELDS = vol.Schema(
+    {
+        vol.Required("position"): vol.In(("driver", "passenger")),
+        vol.Required("mode"): vol.In(("heat", "ventilation")),
+        vol.Required("level"): vol.All(vol.Coerce(int), vol.Range(min=0, max=3)),
         vol.Optional("vin"): str,
         vol.Optional("entity_id"): str,
     }
@@ -488,7 +533,13 @@ async def _async_register_services(hass: HomeAssistant) -> None:
         kwargs = None
         if "value" in call.data:
             kwargs = {"value": call.data["value"]}
-        await async_execute_remote_action(coordinator, target_vin, action_spec, kwargs)
+        await async_execute_remote_action(
+            coordinator,
+            target_vin,
+            action_spec,
+            kwargs,
+            operation_password=_service_pin(call),
+        )
 
     async def handle_set_charge_limit(call: ServiceCall) -> None:
         domain_data = hass.data.get(DOMAIN) or {}
@@ -519,13 +570,20 @@ async def _async_register_services(hass: HomeAssistant) -> None:
             )
 
         try:
-            result = await hass.async_add_executor_job(
-                coordinator.client.set_charge_limit,
+            result = await async_invoke_client_method(
+                coordinator,
                 target_vin,
-                call.data["charge_limit_percent"],
+                coordinator.client.set_charge_limit,
+                (target_vin, call.data["charge_limit_percent"]),
+                operation_password=_service_pin(call),
+                service_name="set_charge_limit",
             )
         except Exception as exc:
-            message = format_remote_error(exc)
+            message = format_remote_error(
+                exc,
+                _service_pin(call),
+                operation_password_for_vehicle(coordinator.config_entry, target_vin),
+            )
             coordinator.record_remote_action(
                 target_vin,
                 "set_charge_limit",
@@ -578,7 +636,13 @@ async def _async_register_services(hass: HomeAssistant) -> None:
             "recirculate": call.data["recirculate"],
             "windshield_defrost": call.data["windshield_defrost"],
         }
-        await async_execute_remote_action(coordinator, target_vin, SET_CLIMATE_ACTION, kwargs)
+        await async_execute_remote_action(
+            coordinator,
+            target_vin,
+            SET_CLIMATE_ACTION,
+            kwargs,
+            operation_password=_service_pin(call),
+        )
 
     async def handle_set_climate_schedule(call: ServiceCall) -> None:
         domain_data = hass.data.get(DOMAIN) or {}
@@ -625,6 +689,7 @@ async def _async_register_services(hass: HomeAssistant) -> None:
             target_vin,
             SET_CLIMATE_SCHEDULE_ACTION,
             kwargs,
+            operation_password=_service_pin(call),
         )
 
     async def handle_prepare_car(call: ServiceCall) -> None:
@@ -634,6 +699,7 @@ async def _async_register_services(hass: HomeAssistant) -> None:
             target_vin,
             PREPARE_CAR_ACTION,
             _prepare_car_kwargs(call.data),
+            operation_password=_service_pin(call),
         )
 
     async def handle_set_prepare_car_schedule(call: ServiceCall) -> None:
@@ -650,6 +716,7 @@ async def _async_register_services(hass: HomeAssistant) -> None:
             target_vin,
             SET_PREPARE_CAR_SCHEDULE_ACTION,
             kwargs,
+            operation_password=_service_pin(call),
         )
 
     async def handle_send_destination(call: ServiceCall) -> None:
@@ -753,63 +820,179 @@ async def _async_register_services(hass: HomeAssistant) -> None:
 
         return _handler
 
+    def make_enabled_handler(on_spec: RemoteActionSpec, off_spec: RemoteActionSpec):
+        async def _handler(call: ServiceCall) -> None:
+            coordinator, target_vin = resolve_call_target(call)
+            spec = on_spec if call.data["enabled"] else off_spec
+            await async_execute_remote_action(
+                coordinator,
+                target_vin,
+                spec,
+                operation_password=_service_pin(call),
+            )
+
+        return _handler
+
+    async def handle_set_seat_comfort(call: ServiceCall) -> None:
+        coordinator, target_vin = resolve_call_target(call)
+        position = "driver" if call.data["position"] == "driver" else "copilot"
+        method_name = "seat_heat" if call.data["mode"] == "heat" else "seat_ventilation"
+        try:
+            result = await async_invoke_client_method(
+                coordinator,
+                target_vin,
+                getattr(coordinator.client, method_name),
+                (target_vin, position, int(call.data["level"])),
+                operation_password=_service_pin(call),
+                service_name="set_seat_comfort",
+            )
+        except Exception as exc:
+            message = format_remote_error(
+                exc,
+                _service_pin(call),
+                operation_password_for_vehicle(coordinator.config_entry, target_vin),
+            )
+            coordinator.record_remote_action(
+                target_vin,
+                method_name,
+                success=False,
+                error=message,
+            )
+            raise HomeAssistantError(message) from exc
+        coordinator.record_remote_action(
+            target_vin,
+            method_name,
+            success=True,
+            result=result,
+        )
+        await coordinator.async_request_refresh()
+        coordinator.schedule_remote_followup_refresh(target_vin)
+
+    async def handle_set_charging_schedule(call: ServiceCall) -> None:
+        coordinator, target_vin = resolve_call_target(call)
+        try:
+            result = await async_invoke_client_method(
+                coordinator,
+                target_vin,
+                coordinator.client.set_charging_plan_enabled,
+                (target_vin, bool(call.data["enabled"])),
+                operation_password=_service_pin(call),
+                service_name="set_charging_schedule",
+            )
+        except Exception as exc:
+            message = format_remote_error(
+                exc,
+                _service_pin(call),
+                operation_password_for_vehicle(coordinator.config_entry, target_vin),
+            )
+            coordinator.record_remote_action(
+                target_vin,
+                "set_charging_schedule",
+                success=False,
+                error=message,
+            )
+            raise HomeAssistantError(message) from exc
+        coordinator.record_remote_action(
+            target_vin,
+            "set_charging_schedule",
+            success=True,
+            result=result,
+        )
+        await coordinator.async_request_refresh()
+        coordinator.schedule_remote_followup_refresh(target_vin)
+
     for service_name in ("lock", "unlock", *(spec.service_name for spec in BUTTON_SPECS)):
         hass.services.async_register(
             DOMAIN,
             service_name,
             make_handler(service_name),
-            schema=_SERVICE_SCHEMAS.get(service_name, SERVICE_FIELDS),
+            schema=_with_pin(_SERVICE_SCHEMAS.get(service_name, SERVICE_FIELDS)),
         )
         _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, service_name)
     hass.services.async_register(
         DOMAIN,
         "set_climate",
         handle_set_climate,
-        schema=SET_CLIMATE_FIELDS,
+        schema=_with_pin(SET_CLIMATE_FIELDS),
     )
     _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "set_climate")
     hass.services.async_register(
         DOMAIN,
         "set_climate_schedule",
         handle_set_climate_schedule,
-        schema=SET_CLIMATE_SCHEDULE_FIELDS,
+        schema=_with_pin(SET_CLIMATE_SCHEDULE_FIELDS),
     )
     _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "set_climate_schedule")
     hass.services.async_register(
         DOMAIN,
         "cancel_climate_schedule",
         make_handler("cancel_climate_schedule"),
-        schema=SERVICE_FIELDS,
+        schema=_with_pin(SERVICE_FIELDS),
     )
     _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "cancel_climate_schedule")
     hass.services.async_register(
         DOMAIN,
         "prepare_car",
         handle_prepare_car,
-        schema=PREPARE_CAR_FIELDS,
+        schema=_with_pin(PREPARE_CAR_FIELDS),
     )
     _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "prepare_car")
     hass.services.async_register(
         DOMAIN,
         "set_prepare_car_schedule",
         handle_set_prepare_car_schedule,
-        schema=PREPARE_CAR_SCHEDULE_FIELDS,
+        schema=_with_pin(PREPARE_CAR_SCHEDULE_FIELDS),
     )
     _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "set_prepare_car_schedule")
     hass.services.async_register(
         DOMAIN,
         "cancel_prepare_car_schedule",
         make_handler("cancel_prepare_car_schedule"),
-        schema=SERVICE_FIELDS,
+        schema=_with_pin(SERVICE_FIELDS),
     )
     _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "cancel_prepare_car_schedule")
     hass.services.async_register(
         DOMAIN,
         "set_charge_limit",
         handle_set_charge_limit,
-        schema=SET_CHARGE_LIMIT_FIELDS,
+        schema=_with_pin(SET_CHARGE_LIMIT_FIELDS),
     )
     _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "set_charge_limit")
+    hass.services.async_register(
+        DOMAIN,
+        "set_battery_preheat",
+        make_enabled_handler(BATTERY_PREHEAT_ON_ACTION, BATTERY_PREHEAT_OFF_ACTION),
+        schema=_with_pin(ENABLED_FIELDS),
+    )
+    _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "set_battery_preheat")
+    hass.services.async_register(
+        DOMAIN,
+        "set_steering_wheel_heat",
+        make_enabled_handler(STEERING_WHEEL_HEAT_ON_ACTION, STEERING_WHEEL_HEAT_OFF_ACTION),
+        schema=_with_pin(ENABLED_FIELDS),
+    )
+    _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "set_steering_wheel_heat")
+    hass.services.async_register(
+        DOMAIN,
+        "set_mirror_heat",
+        make_enabled_handler(REARVIEW_MIRROR_HEAT_ON_ACTION, REARVIEW_MIRROR_HEAT_OFF_ACTION),
+        schema=_with_pin(ENABLED_FIELDS),
+    )
+    _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "set_mirror_heat")
+    hass.services.async_register(
+        DOMAIN,
+        "set_seat_comfort",
+        handle_set_seat_comfort,
+        schema=_with_pin(SET_SEAT_COMFORT_FIELDS),
+    )
+    _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "set_seat_comfort")
+    hass.services.async_register(
+        DOMAIN,
+        "set_charging_schedule",
+        handle_set_charging_schedule,
+        schema=_with_pin(ENABLED_FIELDS),
+    )
+    _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "set_charging_schedule")
     hass.services.async_register(
         DOMAIN,
         "send_destination",
@@ -845,6 +1028,15 @@ def _async_unregister_services(hass: HomeAssistant) -> None:
         hass.services.async_remove(DOMAIN, "cancel_prepare_car_schedule")
     if hass.services.has_service(DOMAIN, "set_charge_limit"):
         hass.services.async_remove(DOMAIN, "set_charge_limit")
+    for service_name in (
+        "set_battery_preheat",
+        "set_steering_wheel_heat",
+        "set_mirror_heat",
+        "set_seat_comfort",
+        "set_charging_schedule",
+    ):
+        if hass.services.has_service(DOMAIN, service_name):
+            hass.services.async_remove(DOMAIN, service_name)
     if hass.services.has_service(DOMAIN, "send_destination"):
         hass.services.async_remove(DOMAIN, "send_destination")
     if hass.services.has_service(DOMAIN, "export_diagnostics"):

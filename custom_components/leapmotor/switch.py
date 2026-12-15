@@ -17,7 +17,13 @@ from .coordinator import LeapmotorDataUpdateCoordinator
 from .entity_helpers import build_vehicle_display_name, vehicle_feature_supported
 from .entity_migration import english_entity_slug
 from .model_helpers import charging_plan_control_supported
-from .remote_helpers import RemoteActionSpec, async_execute_remote_action, format_remote_error
+from .remote_helpers import (
+    RemoteActionSpec,
+    async_execute_remote_action,
+    async_invoke_client_method,
+    format_remote_error,
+)
+from .vehicle_config import operation_password_for_vehicle
 
 
 BATTERY_PREHEAT_ON_ACTION = RemoteActionSpec(
@@ -25,7 +31,7 @@ BATTERY_PREHEAT_ON_ACTION = RemoteActionSpec(
     translation_key="battery_preheat",
     icon="mdi:heat-wave",
     method_name="battery_preheat",
-    service_name="battery_preheat",
+    service_name="set_battery_preheat",
 )
 
 BATTERY_PREHEAT_OFF_ACTION = RemoteActionSpec(
@@ -33,7 +39,7 @@ BATTERY_PREHEAT_OFF_ACTION = RemoteActionSpec(
     translation_key="battery_preheat_off",
     icon="mdi:heat-wave",
     method_name="battery_preheat_off",
-    service_name="battery_preheat_off",
+    service_name="set_battery_preheat",
 )
 
 STEERING_WHEEL_HEAT_ON_ACTION = RemoteActionSpec(
@@ -41,7 +47,7 @@ STEERING_WHEEL_HEAT_ON_ACTION = RemoteActionSpec(
     translation_key="steering_wheel_heat",
     icon="mdi:steering",
     method_name="steering_wheel_heat_on",
-    service_name="steering_wheel_heat_on",
+    service_name="set_steering_wheel_heat",
 )
 
 STEERING_WHEEL_HEAT_OFF_ACTION = RemoteActionSpec(
@@ -49,7 +55,7 @@ STEERING_WHEEL_HEAT_OFF_ACTION = RemoteActionSpec(
     translation_key="steering_wheel_heat",
     icon="mdi:steering",
     method_name="steering_wheel_heat_off",
-    service_name="steering_wheel_heat_off",
+    service_name="set_steering_wheel_heat",
 )
 
 REARVIEW_MIRROR_HEAT_ON_ACTION = RemoteActionSpec(
@@ -57,7 +63,7 @@ REARVIEW_MIRROR_HEAT_ON_ACTION = RemoteActionSpec(
     translation_key="rearview_mirror_heat",
     icon="mdi:mirror",
     method_name="rearview_mirror_heat_on",
-    service_name="rearview_mirror_heat_on",
+    service_name="set_mirror_heat",
 )
 
 REARVIEW_MIRROR_HEAT_OFF_ACTION = RemoteActionSpec(
@@ -65,7 +71,7 @@ REARVIEW_MIRROR_HEAT_OFF_ACTION = RemoteActionSpec(
     translation_key="rearview_mirror_heat",
     icon="mdi:mirror",
     method_name="rearview_mirror_heat_off",
-    service_name="rearview_mirror_heat_off",
+    service_name="set_mirror_heat",
 )
 
 CLIMATE_ON_ACTION = RemoteActionSpec(
@@ -73,7 +79,7 @@ CLIMATE_ON_ACTION = RemoteActionSpec(
     translation_key="climate_control",
     icon="mdi:air-conditioner",
     method_name="ac_on",
-    service_name=REMOTE_CTL_AC_ON,
+    service_name="set_climate",
 )
 
 CLIMATE_OFF_ACTION = RemoteActionSpec(
@@ -183,11 +189,6 @@ class LeapmotorChargingScheduleSwitch(
         return self.coordinator.data["vehicles"][self.vin]
 
     @property
-    def available(self) -> bool:
-        """Return entity availability."""
-        return super().available and self.coordinator.operation_password_configured(self.vin)
-
-    @property
     def is_on(self) -> bool | None:
         """Return whether the charging schedule is enabled."""
         value = self.vehicle_data["charging"].get("charging_planned_enabled")
@@ -224,21 +225,20 @@ class LeapmotorChargingScheduleSwitch(
 
     async def _async_set_enabled(self, enabled: bool) -> None:
         """Set the charging schedule state."""
-        if not self.coordinator.operation_password_configured(self.vin):
-            raise HomeAssistantError(
-                "Vehicle PIN is not configured. Read-only data works without a PIN, "
-                "but charging schedule changes require it."
-            )
-
         action = "set_charging_schedule"
         try:
-            result = await self.hass.async_add_executor_job(
-                self.coordinator.client.set_charging_plan_enabled,
+            result = await async_invoke_client_method(
+                self.coordinator,
                 self.vin,
-                enabled,
+                self.coordinator.client.set_charging_plan_enabled,
+                (self.vin, enabled),
+                service_name="set_charging_schedule",
             )
         except Exception as exc:
-            message = format_remote_error(exc)
+            message = format_remote_error(
+                exc,
+                operation_password_for_vehicle(self.coordinator.config_entry, self.vin),
+            )
             self.coordinator.record_remote_action(
                 self.vin,
                 action,
@@ -292,11 +292,6 @@ class LeapmotorBatteryPreheatSwitch(
     def vehicle_data(self) -> dict[str, Any]:
         """Return current data for this vehicle."""
         return self.coordinator.data["vehicles"][self.vin]
-
-    @property
-    def available(self) -> bool:
-        """Return entity availability."""
-        return super().available and self.coordinator.operation_password_configured(self.vin)
 
     @property
     def is_on(self) -> bool | None:
@@ -384,11 +379,6 @@ class LeapmotorRemoteStateSwitch(
     def vehicle_data(self) -> dict[str, Any]:
         """Return current data for this vehicle."""
         return self.coordinator.data["vehicles"][self.vin]
-
-    @property
-    def available(self) -> bool:
-        """Return entity availability."""
-        return super().available and self.coordinator.operation_password_configured(self.vin)
 
     @property
     def is_on(self) -> bool | None:
