@@ -19,7 +19,8 @@ from .coordinator import LeapmotorDataUpdateCoordinator
 from .entity_helpers import build_vehicle_display_name, vehicle_feature_supported
 from .entity_migration import english_entity_slug
 from .model_helpers import charging_plan_control_supported
-from .remote_helpers import format_remote_error
+from .remote_helpers import async_invoke_client_method, format_remote_error
+from .vehicle_config import operation_password_for_vehicle
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,11 +137,6 @@ class LeapmotorChargeLimitNumber(
         return self.coordinator.data["vehicles"][self.vin]
 
     @property
-    def available(self) -> bool:
-        """Return entity availability."""
-        return super().available and self.coordinator.operation_password_configured(self.vin)
-
-    @property
     def native_value(self) -> int | None:
         """Return the current charge limit."""
         value = self.vehicle_data["charging"].get("charge_limit_percent")
@@ -167,21 +163,20 @@ class LeapmotorChargeLimitNumber(
 
     async def async_set_native_value(self, value: float) -> None:
         """Set the charge limit."""
-        if not self.coordinator.operation_password_configured(self.vin):
-            raise HomeAssistantError(
-                "Vehicle PIN is not configured. Read-only data works without a PIN, "
-                "but charge-limit changes require it."
-            )
-
         charge_limit_percent = int(round(value))
         try:
-            result = await self.hass.async_add_executor_job(
-                self.coordinator.client.set_charge_limit,
+            result = await async_invoke_client_method(
+                self.coordinator,
                 self.vin,
-                charge_limit_percent,
+                self.coordinator.client.set_charge_limit,
+                (self.vin, charge_limit_percent),
+                service_name="set_charge_limit",
             )
         except Exception as exc:
-            message = format_remote_error(exc)
+            message = format_remote_error(
+                exc,
+                operation_password_for_vehicle(self.coordinator.config_entry, self.vin),
+            )
             self.coordinator.record_remote_action(
                 self.vin,
                 "set_charge_limit",
@@ -246,11 +241,6 @@ class LeapmotorSeatComfortNumber(
         return self.coordinator.data["vehicles"][self.vin]
 
     @property
-    def available(self) -> bool:
-        """Return entity availability."""
-        return super().available and self.coordinator.operation_password_configured(self.vin)
-
-    @property
     def native_value(self) -> int | None:
         """Return current seat comfort level."""
         value = self.vehicle_data["diagnostics"].get(self._description.diagnostic_key)
@@ -278,23 +268,21 @@ class LeapmotorSeatComfortNumber(
 
     async def async_set_native_value(self, value: float) -> None:
         """Set the seat comfort level."""
-        if not self.coordinator.operation_password_configured(self.vin):
-            raise HomeAssistantError(
-                "Vehicle PIN is not configured. Read-only data works without a PIN, "
-                "but seat comfort changes require it."
-            )
-
         level = max(0, min(3, int(round(value))))
         method = getattr(self.coordinator.client, self._description.method_name)
         try:
-            result = await self.hass.async_add_executor_job(
-                method,
+            result = await async_invoke_client_method(
+                self.coordinator,
                 self.vin,
-                self._description.position,
-                level,
+                method,
+                (self.vin, self._description.position, level),
+                service_name="set_seat_comfort",
             )
         except Exception as exc:
-            message = format_remote_error(exc)
+            message = format_remote_error(
+                exc,
+                operation_password_for_vehicle(self.coordinator.config_entry, self.vin),
+            )
             self.coordinator.record_remote_action(
                 self.vin,
                 self._description.action_name,

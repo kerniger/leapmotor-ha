@@ -150,10 +150,11 @@ normal user install path.
   empty only if `/config/leapmotor/app_key.pem` already exists.
 - App certificate/private key PEM: fallback paste fields if file upload is not
   convenient.
-- Vehicle PIN: optional and configured per vehicle; leave empty for read-only
-  mode. Remote-control actions usually require this PIN and stay unavailable
-  without it. Sending a destination does not require the PIN, matching the
-  observed app flow.
+- Vehicle PIN: optional and configured per vehicle. Leave it empty to enter
+  the PIN when locking or unlocking, and on `leapmotor` actions for other
+  controls. A stored PIN keeps one-tap control. The PIN entered for one action
+  is not saved or logged. Sending a destination does not require the PIN,
+  matching the observed app flow.
 - Update interval: default `5` minutes. All interval fields are in minutes;
   runtime diagnostics report the resulting value in seconds (`60` minutes is
   shown as `3600` seconds). Use `1` for one-minute polling.
@@ -255,9 +256,13 @@ range, plug state, and vehicle diagnostics.
 ## Service Automation Examples
 
 All vehicle-targeted services accept `vin` or a Leapmotor `entity_id`. Services
-that physically control the vehicle require the Vehicle PIN except
+that physically control the vehicle need a Vehicle PIN except
 `leapmotor.send_destination`, which follows the observed app flow without the
-PIN.
+PIN. Omit `pin` to use the stored PIN. Pass `pin` when none is stored; that
+value is used for the call only and is not saved or logged. The lock entity
+also prompts for the PIN in Home Assistant when none is stored. Button, switch,
+and number cards cannot prompt, so use the matching `leapmotor` action for
+those controls.
 
 Send a navigation destination:
 
@@ -300,8 +305,8 @@ data:
   entity_id: sensor.c10_battery
 ```
 
-This requires the configured Vehicle PIN and uses the app-verified dedicated
-charger-unlock command, not the normal vehicle door-unlock command.
+This uses the app-verified dedicated charger-unlock command, not the normal
+vehicle door-unlock command. Pass `pin` when no Vehicle PIN is stored.
 
 Start quick climate heating:
 
@@ -357,8 +362,9 @@ data:
 - Requires `curl` on the Home Assistant host/container.
 - Requires Python packages from `manifest.json`: `cryptography` and `requests`.
 - The integration uses the same API path verified by the reverse-engineered client.
-- Most remote-control actions use the verified `operatePassword` flow and
-  require a configured Vehicle PIN. `leapmotor.send_destination` uses the
+- Most remote-control actions use the verified `operatePassword` flow. A stored
+  Vehicle PIN is used when `pin` is omitted. Otherwise pass `pin` for that call
+  only; it is not saved or logged. `leapmotor.send_destination` uses the
   observed app flow without `operatePassword`.
 - `leapmotor.windows_open` and `leapmotor.windows_close` accept optional
   `value` from `0` to `100` for partial window positioning.
