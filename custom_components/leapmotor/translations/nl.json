@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Leapmotor verbinden",
-        "description": "Stelt Leapmotor-voertuiggegevens in. Een app-certificaat en app-privésleutel zijn verplicht om in te loggen; plak ze hier of upload ze, of plaats ze eerst als app_cert.pem en app_key.pem in /config/leapmotor. De voertuig-PIN is optioneel; zonder PIN werken alleen leesgegevens, geen bediening op afstand. ABRP live-data is optioneel; gebruik je ABRP Generic-token.",
+        "description": "Stelt Leapmotor-voertuiggegevens in. Een app-certificaat en app-privésleutel zijn verplicht om in te loggen; plak ze hier of upload ze, of plaats ze eerst als app_cert.pem en app_key.pem in /config/leapmotor. De voertuig-PIN is optioneel. Zonder opgeslagen PIN vraagt het slot erom bij gebruik en accepteren leapmotor-acties het veld pin; een opgeslagen PIN houdt bediening in één tik. ABRP live-data is optioneel; gebruik je ABRP Generic-token.",
         "data": {
           "username": "Gebruikersnaam / e-mail",
           "password": "Wachtwoord",
@@ -25,7 +25,7 @@
       },
       "init": {
         "title": "Leapmotor opties",
-        "description": "Wijzig certificaatmateriaal, voertuig-PIN, update-interval en optionele ABRP live-data doorsturen. App-certificaat en privésleutel zijn verplicht om in te loggen en worden opgeslagen als /config/leapmotor/app_cert.pem en /config/leapmotor/app_key.pem. Zonder PIN blijven afstandsbedieningsacties uitgeschakeld.",
+        "description": "Wijzig certificaatmateriaal, voertuig-PIN, update-interval en optionele ABRP live-data doorsturen. App-certificaat en privésleutel zijn verplicht om in te loggen en worden opgeslagen als /config/leapmotor/app_cert.pem en /config/leapmotor/app_key.pem. Zonder opgeslagen PIN vraagt het slot om de PIN bij gebruik en accepteren andere acties het veld pin.",
         "data": {
           "app_cert_file": "app_cert.pem uploaden (certificaat)",
           "app_key_file": "app_key.pem uploaden (privésleutel)",
@@ -51,7 +51,7 @@
       },
       "account": {
         "title": "Leapmotor-account verbinden",
-        "description": "Voer je Leapmotor-accountgegevens in. De voertuig-PIN is optioneel; zonder PIN werken alleen leesgegevens, geen bediening op afstand. ABRP live-data is optioneel en vereist alleen je ABRP Generic-token.",
+        "description": "Voer je Leapmotor-accountgegevens in. De voertuig-PIN is optioneel. Zonder opgeslagen PIN vraagt het slot erom bij gebruik en accepteren leapmotor-acties het veld pin; een opgeslagen PIN houdt bediening in één tik. ABRP live-data is optioneel en vereist alleen je ABRP Generic-token.",
         "data": {
           "username": "Gebruikersnaam / e-mail",
           "password": "Wachtwoord",
@@ -594,7 +594,7 @@
     "step": {
       "init": {
         "title": "Leapmotor opties",
-        "description": "Wijzig certificaatmateriaal, voertuig-PIN, update-interval en optionele ABRP live-data doorsturen. App-certificaat en privésleutel zijn verplicht om in te loggen en worden opgeslagen als /config/leapmotor/app_cert.pem en /config/leapmotor/app_key.pem. Zonder PIN blijven afstandsbedieningsacties uitgeschakeld.",
+        "description": "Wijzig certificaatmateriaal, voertuig-PIN, update-interval en optionele ABRP live-data doorsturen. App-certificaat en privésleutel zijn verplicht om in te loggen en worden opgeslagen als /config/leapmotor/app_cert.pem en /config/leapmotor/app_key.pem. Zonder opgeslagen PIN vraagt het slot om de PIN bij gebruik en accepteren andere acties het veld pin.",
         "data": {
           "app_cert_file": "app_cert.pem uploaden (certificaat)",
           "app_key_file": "app_key.pem uploaden (privésleutel)",
@@ -617,7 +617,7 @@
   "services": {
     "set_climate": {
       "name": "Klimaat instellen",
-      "description": "Stuur een klimaatopdracht met parameters naar het voertuig. PIN vereist.",
+      "description": "Stuur een klimaatopdracht met parameters naar het voertuig. Gebruikt een opgeslagen PIN of het veld pin alleen voor deze aanroep.",
       "fields": {
         "mode": {
           "name": "Modus",
@@ -638,6 +638,10 @@
         "windshield_defrost": {
           "name": "Voorruit ontdooien",
           "description": "Voorruitontdooiing inschakelen. Standaard false."
+        },
+        "pin": {
+          "name": "Voertuig-PIN",
+          "description": "Optionele PIN alleen voor deze aanroep. Verplicht als er geen PIN is opgeslagen. Wordt niet opgeslagen of gelogd."
         },
         "vin": {
           "name": "VIN",

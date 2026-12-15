@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Leapmotor verbinden",
-        "description": "Richtet Leapmotor-Fahrzeugdaten ein. App-Zertifikat und App-Private-Key sind für den Login erforderlich; hier einfügen/hochladen oder vorher als app_cert.pem und app_key.pem unter /config/leapmotor ablegen. Die Fahrzeug-PIN ist optional; ohne PIN funktionieren nur Lesedaten, keine Fahrzeugsteuerung. ABRP Live-Daten sind optional; benötigt wird nur der ABRP Generic Token aus der ABRP-Fahrzeug-Livedaten-Einrichtung. Inoffizielle Integration: Nutzung auf eigenes Risiko; keine Haftung für Account-Sperren, API-Änderungen oder Fahrzeugfolgen.",
+        "description": "Richtet Leapmotor-Fahrzeugdaten ein. App-Zertifikat und App-Private-Key sind für den Login erforderlich; hier einfügen/hochladen oder vorher als app_cert.pem und app_key.pem unter /config/leapmotor ablegen. Die Fahrzeug-PIN ist optional. Ohne gespeicherte PIN wird sie beim Ver- und Entriegeln sowie bei Leapmotor-Aktionen abgefragt; eine gespeicherte PIN behält die Ein-Tipp-Steuerung. ABRP Live-Daten sind optional; benötigt wird nur der ABRP Generic Token aus der ABRP-Fahrzeug-Livedaten-Einrichtung. Inoffizielle Integration: Nutzung auf eigenes Risiko; keine Haftung für Account-Sperren, API-Änderungen oder Fahrzeugfolgen.",
         "data": {
           "username": "Benutzername / E-Mail",
           "password": "Passwort",
@@ -51,7 +51,7 @@
       },
       "account": {
         "title": "Leapmotor Konto verbinden",
-        "description": "Leapmotor-Zugangsdaten eingeben. Die Fahrzeug-PIN ist optional; ohne PIN funktionieren nur Lesedaten, keine Fahrzeugsteuerung. ABRP Live-Daten sind optional und benötigen nur den ABRP Generic Token.",
+        "description": "Leapmotor-Zugangsdaten eingeben. Die Fahrzeug-PIN ist optional. Ohne gespeicherte PIN wird sie beim Ver- und Entriegeln sowie bei Leapmotor-Aktionen abgefragt; eine gespeicherte PIN behält die Ein-Tipp-Steuerung. ABRP Live-Daten sind optional und benötigen nur den ABRP Generic Token.",
         "data": {
           "username": "Benutzername / E-Mail",
           "password": "Passwort",
@@ -648,7 +648,7 @@
   "services": {
     "set_climate": {
       "name": "Klima steuern",
-      "description": "Sendet einen Klimabefehl mit Parametern an das Fahrzeug. PIN erforderlich.",
+      "description": "Sendet einen Klimabefehl mit Parametern an das Fahrzeug. Nutzt eine gespeicherte PIN oder das Feld pin nur für diesen Aufruf.",
       "fields": {
         "mode": {
           "name": "Modus",
@@ -669,6 +669,10 @@
         "windshield_defrost": {
           "name": "Frontscheiben-Defrost",
           "description": "Frontscheiben-Defrost aktivieren. Standard false."
+        },
+        "pin": {
+          "name": "Fahrzeug-PIN",
+          "description": "Optionale PIN nur für diesen Aufruf. Erforderlich, wenn keine PIN gespeichert ist. Wird nicht gespeichert oder protokolliert."
         },
         "vin": {
           "name": "FIN",

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connetti Leapmotor",
-        "description": "Configura i dati del veicolo Leapmotor. Il certificato dell app e la chiave privata sono obbligatori per l accesso; incollali o caricali qui, oppure posizionali prima come app_cert.pem e app_key.pem in /config/leapmotor. Il PIN veicolo e opzionale; senza PIN funzionano solo i dati in lettura, non il controllo remoto. I dati live ABRP sono opzionali; usa il tuo token Generic ABRP.",
+        "description": "Configura i dati del veicolo Leapmotor. Il certificato dell app e la chiave privata sono obbligatori per l accesso; incollali o caricali qui, oppure posizionali prima come app_cert.pem e app_key.pem in /config/leapmotor. Il PIN veicolo e opzionale. Senza PIN salvato, il blocco lo chiede all uso e le azioni leapmotor accettano il campo pin; un PIN salvato mantiene il controllo in un tocco. I dati live ABRP sono opzionali; usa il tuo token Generic ABRP.",
         "data": {
           "username": "Nome utente / e-mail",
           "password": "Password",
@@ -25,7 +25,7 @@
       },
       "init": {
         "title": "Opzioni Leapmotor",
-        "description": "Modifica certificato, chiave privata, PIN veicolo, intervallo di aggiornamento e invio opzionale dei dati live ABRP. Certificato e chiave sono salvati come /config/leapmotor/app_cert.pem e /config/leapmotor/app_key.pem. Senza PIN, le azioni di controllo remoto restano disattivate.",
+        "description": "Modifica certificato, chiave privata, PIN veicolo, intervallo di aggiornamento e invio opzionale dei dati live ABRP. Certificato e chiave sono salvati come /config/leapmotor/app_cert.pem e /config/leapmotor/app_key.pem. Senza PIN salvato, il blocco chiede il PIN all uso e le altre azioni accettano il campo pin.",
         "data": {
           "app_cert_file": "Carica app_cert.pem (certificato)",
           "app_key_file": "Carica app_key.pem (chiave privata)",
@@ -51,7 +51,7 @@
       },
       "account": {
         "title": "Connetti account Leapmotor",
-        "description": "Inserisci le credenziali Leapmotor. Il PIN veicolo e opzionale; senza PIN funzionano solo i dati in lettura, non il controllo remoto. I dati live ABRP sono opzionali e richiedono solo il token Generic ABRP.",
+        "description": "Inserisci le credenziali Leapmotor. Il PIN veicolo e opzionale. Senza PIN salvato, il blocco lo chiede all uso e le azioni leapmotor accettano il campo pin; un PIN salvato mantiene il controllo in un tocco. I dati live ABRP sono opzionali e richiedono solo il token Generic ABRP.",
         "data": {
           "username": "Nome utente / e-mail",
           "password": "Password",
@@ -594,7 +594,7 @@
     "step": {
       "init": {
         "title": "Opzioni Leapmotor",
-        "description": "Modifica certificato, chiave privata, PIN veicolo, intervallo di aggiornamento e invio opzionale dei dati live ABRP. Certificato e chiave sono salvati come /config/leapmotor/app_cert.pem e /config/leapmotor/app_key.pem. Senza PIN, le azioni di controllo remoto restano disattivate.",
+        "description": "Modifica certificato, chiave privata, PIN veicolo, intervallo di aggiornamento e invio opzionale dei dati live ABRP. Certificato e chiave sono salvati come /config/leapmotor/app_cert.pem e /config/leapmotor/app_key.pem. Senza PIN salvato, il blocco chiede il PIN all uso e le altre azioni accettano il campo pin.",
         "data": {
           "app_cert_file": "Carica app_cert.pem (certificato)",
           "app_key_file": "Carica app_key.pem (chiave privata)",
@@ -617,7 +617,7 @@
   "services": {
     "set_climate": {
       "name": "Imposta climatizzazione",
-      "description": "Invia un comando clima parametrizzato al veicolo. Richiede PIN.",
+      "description": "Invia un comando clima parametrizzato al veicolo. Usa un PIN salvato oppure il campo pin solo per questa chiamata.",
       "fields": {
         "mode": {
           "name": "Modalita",
@@ -638,6 +638,10 @@
         "windshield_defrost": {
           "name": "Sbrinamento parabrezza",
           "description": "Attiva sbrinamento parabrezza anteriore. Predefinito false."
+        },
+        "pin": {
+          "name": "PIN veicolo",
+          "description": "PIN opzionale solo per questa chiamata. Obbligatorio se non c e un PIN salvato. Non viene salvato ne registrato."
         },
         "vin": {
           "name": "VIN",
