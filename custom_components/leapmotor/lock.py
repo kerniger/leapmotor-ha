@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.components.lock import CodeFormat, LockEntity
+from homeassistant.components.lock import LockEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_CODE
 from homeassistant.core import HomeAssistant
@@ -17,6 +17,10 @@ from .coordinator import LeapmotorDataUpdateCoordinator
 from .entity_helpers import build_vehicle_display_name
 from .entity_migration import english_entity_slug
 from .remote_helpers import RemoteActionSpec, async_execute_remote_action
+
+# The lock platform publishes code_format as a regex. A digit pattern makes the
+# Home Assistant lock dialog ask for a PIN. There is no CodeFormat enum.
+_NUMERIC_PIN_FORMAT = r"^\d+$"
 
 LOCK_ACTION = RemoteActionSpec(
     action="lock",
@@ -79,14 +83,14 @@ class LeapmotorVehicleLock(CoordinatorEntity[LeapmotorDataUpdateCoordinator], Lo
         return self.coordinator.data["vehicles"][self.vin]
 
     @property
-    def code_format(self) -> CodeFormat | None:
-        """Prompt for a PIN in the lock dialog when none is stored.
+    def code_format(self) -> str | None:
+        """Prompt for a numeric PIN in the lock dialog when none is stored.
 
         A stored PIN keeps the previous one-tap lock and unlock behavior.
         """
         if self.coordinator.operation_password_configured(self.vin):
             return None
-        return CodeFormat.NUMBER
+        return _NUMERIC_PIN_FORMAT
 
     @property
     def is_locked(self) -> bool | None:
