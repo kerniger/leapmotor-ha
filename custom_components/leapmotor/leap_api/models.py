@@ -18,3 +18,4 @@ class Vehicle:
     rights: str | None = None
     abilities: list[str] | None = None
     module_rights: str | None = None
+    func_config: dict | None = None

@@ -172,7 +172,7 @@ async def async_execute_remote_action(
         callable_ = partial(method, vin, **method_kwargs) if method_kwargs else partial(method, vin)
     try:
         result = await coordinator.hass.async_add_executor_job(callable_)
-    except LeapmotorApiError as exc:
+    except Exception as exc:
         message = format_remote_error(exc, *_pin_secrets(coordinator, vin, operation_password))
         coordinator.record_remote_action(
             vin,
@@ -180,7 +180,7 @@ async def async_execute_remote_action(
             success=False,
             error=message,
         )
-        raise HomeAssistantError(message) from exc
+        raise HomeAssistantError(message) from None
 
     coordinator.record_remote_action(
         vin,

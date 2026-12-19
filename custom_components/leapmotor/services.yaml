@@ -1,10 +1,10 @@
 lock:
   name: Lock vehicle
-  description: Lock a Leapmotor vehicle. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Lock a Leapmotor vehicle. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -22,11 +22,11 @@ lock:
         text:
 unlock:
   name: Unlock vehicle
-  description: Unlock a Leapmotor vehicle. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Unlock a Leapmotor vehicle. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -42,11 +42,11 @@ unlock:
         text:
 unlock_charger:
   name: Unlock charger
-  description: Unlock the charging gun/charger connector for unplugging. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Unlock the charging gun/charger connector for unplugging. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -62,11 +62,11 @@ unlock_charger:
         text:
 trunk_open:
   name: Open trunk
-  description: Open the trunk. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Open the trunk. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -82,11 +82,11 @@ trunk_open:
         text:
 trunk_close:
   name: Close trunk
-  description: Close the trunk. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Close the trunk. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -102,11 +102,11 @@ trunk_close:
         text:
 find_car:
   name: Find vehicle
-  description: Trigger the horn/find-vehicle action. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Trigger the horn/find-vehicle action. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -122,7 +122,7 @@ find_car:
         text:
 sunshade_open:
   name: Open sunshade
-  description: Open the sunshade. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged. Optionally set a partial position from 0 to 10; omit for fully open.
+  description: Open the sunshade. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs. Optionally set a partial position from 0 to 10; omit for fully open.
   fields:
     value:
       name: Position
@@ -136,7 +136,7 @@ sunshade_open:
           mode: box
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -152,7 +152,7 @@ sunshade_open:
         text:
 sunshade_close:
   name: Close sunshade
-  description: Close the sunshade. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged. Optionally set a partial position from 0 to 10; omit for fully closed.
+  description: Close the sunshade. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs. Optionally set a partial position from 0 to 10; omit for fully closed.
   fields:
     value:
       name: Position
@@ -166,7 +166,7 @@ sunshade_close:
           mode: box
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -182,7 +182,7 @@ sunshade_close:
         text:
 windows_open:
   name: Open windows
-  description: Open the windows. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged. Optionally set a position from 0 to 100; omit for a 20% ventilation gap.
+  description: Open the windows. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs. Optionally set a position from 0 to 100; omit for a 20% ventilation gap.
   fields:
     value:
       name: Position
@@ -196,7 +196,7 @@ windows_open:
           mode: slider
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -212,7 +212,7 @@ windows_open:
         text:
 windows_close:
   name: Close windows
-  description: Close the windows. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged. Optionally set a partial position from 0 to 100; omit for fully closed.
+  description: Close the windows. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs. Optionally set a partial position from 0 to 100; omit for fully closed.
   fields:
     value:
       name: Position
@@ -226,7 +226,7 @@ windows_close:
           mode: slider
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -242,11 +242,11 @@ windows_close:
         text:
 ac_off:
   name: Climate off
-  description: Turn climate control fully off. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Turn climate control fully off. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -262,7 +262,7 @@ ac_off:
         text:
 set_climate:
   name: Set climate
-  description: Send a parameterised climate command to the vehicle. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Send a parameterised climate command to the vehicle. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     mode:
       name: Mode
@@ -293,7 +293,7 @@ set_climate:
       selector:
         number:
           min: 1
-          max: 7
+          max: 9
           step: 1
           mode: slider
     recirculate:
@@ -310,7 +310,7 @@ set_climate:
         boolean:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -326,7 +326,7 @@ set_climate:
         text:
 set_climate_schedule:
   name: Set climate schedule
-  description: Replace all climate pre-conditioning schedules with one schedule entry. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged. The start time must be in the future in vehicle/app local time.
+  description: Replace all climate pre-conditioning schedules with one schedule entry. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs. The start time must be in the future in vehicle/app local time.
   fields:
     start_time:
       name: Start time
@@ -371,7 +371,7 @@ set_climate_schedule:
       selector:
         number:
           min: 1
-          max: 7
+          max: 9
           step: 1
           mode: slider
     recirculate:
@@ -421,7 +421,7 @@ set_climate_schedule:
         text:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -437,11 +437,11 @@ set_climate_schedule:
         text:
 cancel_climate_schedule:
   name: Cancel climate schedule
-  description: Cancel all climate pre-conditioning schedules by sending an empty controls list. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Cancel all climate pre-conditioning schedules by sending an empty controls list. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -457,7 +457,7 @@ cancel_climate_schedule:
         text:
 prepare_car:
   name: Prepare car
-  description: Run one-touch vehicle preparation immediately with climate, front-seat comfort, steering-wheel heat, mirror heat, and optional navigation destination. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Run one-touch vehicle preparation immediately with climate, front-seat comfort, steering-wheel heat, mirror heat, and optional navigation destination. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     climate_enabled:
       name: Climate enabled
@@ -501,7 +501,7 @@ prepare_car:
       selector:
         number:
           min: 1
-          max: 7
+          max: 9
           step: 1
           mode: slider
     recirculate:
@@ -600,7 +600,7 @@ prepare_car:
           mode: box
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -616,7 +616,7 @@ prepare_car:
         text:
 set_prepare_car_schedule:
   name: Set prepare-car schedule
-  description: Replace all one-touch vehicle preparation schedules with one schedule entry. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Replace all one-touch vehicle preparation schedules with one schedule entry. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     start_time:
       name: Start time
@@ -700,7 +700,7 @@ set_prepare_car_schedule:
       selector:
         number:
           min: 1
-          max: 7
+          max: 9
           step: 1
           mode: slider
     recirculate:
@@ -799,7 +799,7 @@ set_prepare_car_schedule:
           mode: box
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -815,11 +815,11 @@ set_prepare_car_schedule:
         text:
 cancel_prepare_car_schedule:
   name: Cancel prepare-car schedule
-  description: Cancel all one-touch vehicle preparation schedules by sending an empty controls list. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Cancel all one-touch vehicle preparation schedules by sending an empty controls list. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -835,11 +835,11 @@ cancel_prepare_car_schedule:
         text:
 quick_cool:
   name: Quick cool
-  description: Trigger the verified quick-cool profile. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Trigger the verified quick-cool profile. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -855,11 +855,11 @@ quick_cool:
         text:
 quick_heat:
   name: Quick heat
-  description: Trigger the verified quick-heat profile. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Trigger the verified quick-heat profile. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -875,11 +875,11 @@ quick_heat:
         text:
 windshield_defrost:
   name: Windshield defrost
-  description: Trigger the verified windshield-defrost profile. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Trigger the verified windshield-defrost profile. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -895,7 +895,7 @@ windshield_defrost:
         text:
 set_charge_limit:
   name: Set charge limit
-  description: Set the charging upper limit while preserving the current charging schedule from the vehicle. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Set the charging upper limit while preserving the current charging schedule from the vehicle. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     charge_limit_percent:
       name: Charge limit
@@ -909,7 +909,7 @@ set_charge_limit:
           mode: box
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -925,7 +925,7 @@ set_charge_limit:
         text:
 set_battery_preheat:
   name: Set battery preheat
-  description: Turn battery preheating on or off. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Turn battery preheating on or off. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     enabled:
       name: Enabled
@@ -936,7 +936,7 @@ set_battery_preheat:
         boolean:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -952,7 +952,7 @@ set_battery_preheat:
         text:
 set_steering_wheel_heat:
   name: Set steering wheel heat
-  description: Turn steering-wheel heating on or off. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Turn steering-wheel heating on or off. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     enabled:
       name: Enabled
@@ -963,7 +963,7 @@ set_steering_wheel_heat:
         boolean:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -979,7 +979,7 @@ set_steering_wheel_heat:
         text:
 set_mirror_heat:
   name: Set mirror heat
-  description: Turn exterior mirror heating on or off. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Turn exterior mirror heating on or off. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     enabled:
       name: Enabled
@@ -990,7 +990,7 @@ set_mirror_heat:
         boolean:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -1006,7 +1006,7 @@ set_mirror_heat:
         text:
 set_seat_comfort:
   name: Set seat comfort
-  description: Set driver or passenger seat heating or ventilation from 0 (off) to 3. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Set driver or passenger seat heating or ventilation from 0 (off) to 3. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     position:
       name: Seat
@@ -1041,7 +1041,7 @@ set_seat_comfort:
           mode: slider
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password
@@ -1057,7 +1057,7 @@ set_seat_comfort:
         text:
 set_charging_schedule:
   name: Set charging schedule
-  description: Enable or disable the current charging schedule without changing its times or charge limit. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved or logged.
+  description: Enable or disable the current charging schedule without changing its times or charge limit. Uses the stored Vehicle PIN when pin is omitted. Pass pin to use a PIN for this call only; it is not saved by the integration or included in its logs.
   fields:
     enabled:
       name: Enabled
@@ -1068,7 +1068,7 @@ set_charging_schedule:
         boolean:
     pin:
       name: Vehicle PIN
-      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved or logged.
+      description: Optional PIN for this call only. Required when no Vehicle PIN is stored. Not saved by the integration or included in its logs.
       selector:
         text:
           type: password

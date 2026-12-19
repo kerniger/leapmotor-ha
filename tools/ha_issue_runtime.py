@@ -73,7 +73,7 @@ class IssueRuntimeTests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         await self.hass.async_stop(force=True)
 
-    async def load_entry(self, model="T03"):
+    async def load_entry(self, model="T03", pin="1234"):
         vehicle = self.api.Vehicle(VIN, "private-car-123456", model, "Private Owner", False)
         self.client._find_vehicle_by_vin.return_value = vehicle
         result = self.api.normalize_vehicle(vehicle, {"data": {
@@ -84,7 +84,7 @@ class IssueRuntimeTests(unittest.IsolatedAsyncioTestCase):
         entry = config_entries.ConfigEntry(
             domain="leapmotor", title="Private Account Title", version=1, minor_version=1,
             data={"username": "synthetic", "password": "private-password", "device_id": "synthetic",
-                  "operation_password": "1234"}, options={}, unique_id="synthetic",
+                  "operation_password": pin}, options={}, unique_id="synthetic",
             source="user", discovery_keys=types.MappingProxyType({}), subentries_data=None,
         )
         await self.hass.config_entries.async_add(entry)
@@ -136,6 +136,79 @@ class IssueRuntimeTests(unittest.IsolatedAsyncioTestCase):
         registry = entity_registry.async_get(self.hass)
         self.assertIsNotNone(registry.async_get_entity_id("number", "leapmotor", f"{VIN}_charge_limit_setting"))
         self.assertIsNotNone(registry.async_get_entity_id("switch", "leapmotor", f"{VIN}_charging_schedule"))
+
+    async def test_ready_dc_charge_and_b10_pause_reach_entities(self):
+        entry = await self.load_entry("A10")
+        coordinator = self.hass.data["leapmotor"][entry.entry_id]
+        registry = entity_registry.async_get(self.hass)
+        for model, signals, expected in (
+            ("A10", {"1010": 0, "1319": 0, "1258": 1, "1149": 1,
+                     "1197": 1, "1178": -100, "1177": 598, "1200": 45}, ("C", "on", "on", "59.8")),
+            ("A10", {"1010": 3, "1258": 1, "1149": 1, "1178": -100, "1177": 598}, ("A", "off", "off", "0.0")),
+            ("B10", {"1149": 0, "47": 1, "1197": 0, "1178": 0, "1177": 400}, ("B", "on", "off", "0.0")),
+            ("B10", {"1149": 0, "47": 0, "1197": 0, "1178": 0.4, "1177": 400}, ("A", "off", "off", "0.0")),
+        ):
+            vehicle = self.api.Vehicle(VIN, None, model, None, False)
+            data = self.api.normalize_vehicle(vehicle, {"data": {"signal": signals}}, None)
+            self.client.fetch_data.return_value = {"vehicles": {VIN: data}}
+            await coordinator.async_refresh()
+            await self.hass.async_block_till_done()
+            for domain, key, state in zip(
+                ("sensor", "binary_sensor", "binary_sensor", "sensor"),
+                ("evcc_status", "is_plugged_in", "is_charging", "charging_power_kw"), expected,
+            ):
+                entity_id = registry.async_get_entity_id(domain, "leapmotor", f"{VIN}_{key}")
+                self.assertEqual(self.hass.states.get(entity_id).state, state)
+
+    async def test_optional_pin_service_and_lock_dialog_do_not_save_pin(self):
+        entry = await self.load_entry("C10", pin="")
+        self.client.token = "synthetic-token"
+        self.client._ensure_account_cert_files = Mock()
+        coordinator = self.hass.data["leapmotor"][entry.entry_id]
+        seen = []
+        def remote(**kwargs):
+            seen.append((kwargs["vin"], self.client.operation_password_for_vin(kwargs["vin"])))
+            return {"code": 0, "message": "ok"}
+        self.client._remote_control_raw.side_effect = remote
+        with patch.object(coordinator, "remote_action_cooldown_remaining", return_value=0):
+            with self.assertRaisesRegex(HomeAssistantError, "PIN is required"):
+                await self.hass.services.async_call("leapmotor", "unlock", {"vin": VIN}, blocking=True)
+            self.assertEqual(seen, [])
+            await self.hass.services.async_call("leapmotor", "unlock",
+                {"vin": VIN, "pin": "135790"}, blocking=True)
+            registry = entity_registry.async_get(self.hass)
+            lock_id = registry.async_get_entity_id("lock", "leapmotor", f"{VIN}_vehicle_lock")
+            self.assertIsNotNone(lock_id)
+            await self.hass.services.async_call("lock", "lock",
+                {"entity_id": lock_id, "code": "246801"}, blocking=True)
+            for service in ("set_battery_preheat", "set_steering_wheel_heat", "set_mirror_heat"):
+                await self.hass.services.async_call("leapmotor", service,
+                    {"vin": VIN, "pin": "135790", "enabled": True}, blocking=True)
+            await self.hass.services.async_call("leapmotor", "set_seat_comfort",
+                {"vin": VIN, "pin": "135790", "position": "driver", "mode": "heat", "level": 2}, blocking=True)
+        self.assertEqual(seen[:2], [(VIN, "135790"), (VIN, "246801")])
+        self.assertEqual(len(seen), 6)
+        self.assertIsNone(self.client.operation_password_for_vin(VIN))
+        from custom_components.leapmotor.diagnostics import async_get_config_entry_diagnostics
+        diagnostics = await async_get_config_entry_diagnostics(self.hass, entry)
+        for secret in ("135790", "246801"):
+            self.assertNotIn(secret, json.dumps(diagnostics))
+            self.assertNotIn(secret, repr(entry.data))
+            self.assertNotIn(secret, repr(entry.subentries))
+
+    async def test_pin_in_transport_error_is_not_in_ha_error_or_diagnostics(self):
+        entry = await self.load_entry("C10", pin="")
+        self.client.token = "synthetic-token"
+        self.client._ensure_account_cert_files = Mock()
+        self.client._remote_control_raw.side_effect = RuntimeError("transport echoed 135790")
+        with self.assertRaises(HomeAssistantError) as raised:
+            await self.hass.services.async_call("leapmotor", "unlock",
+                {"vin": VIN, "pin": "135790"}, blocking=True)
+        self.assertNotIn("135790", str(raised.exception))
+        self.assertTrue(raised.exception.__suppress_context__)
+        coordinator = self.hass.data["leapmotor"][entry.entry_id]
+        self.assertNotIn("135790", repr(coordinator.data))
+        self.assertIsNone(self.client.operation_password_for_vin(VIN))
 
     async def test_a10_heating_state_reaches_switch_and_binary_sensor(self):
         entry = await self.load_entry("A10")
