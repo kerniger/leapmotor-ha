@@ -44,6 +44,11 @@ class RegionTests(unittest.IsolatedAsyncioTestCase):
         services = dict(self.hass.services.async_services()['leapmotor'])
         extras = {
             'set_charge_limit': {'charge_limit_percent': 80},
+            'set_battery_preheat': {'enabled': True},
+            'set_steering_wheel_heat': {'enabled': True},
+            'set_mirror_heat': {'enabled': True},
+            'set_charging_schedule': {'enabled': True},
+            'set_seat_comfort': {'position': 'driver', 'mode': 'heat', 'level': 2},
             'set_climate': {'mode': 'cold'},
             'set_climate_schedule': {'start_time': '08:00'},
             'set_prepare_car_schedule': {'start_time': '08:00'},
@@ -57,6 +62,10 @@ class RegionTests(unittest.IsolatedAsyncioTestCase):
                     with self.subTest(service=service, target=next(iter(target))):
                         with self.assertRaisesRegex(HomeAssistantError, 'China'):
                             await self.hass.services.async_call('leapmotor', service, {**extras.get(service, {}), **target}, blocking=True)
+            for service in ('unlock', 'set_battery_preheat', 'set_seat_comfort', 'set_charging_schedule'):
+                with self.assertRaisesRegex(HomeAssistantError, 'China'):
+                    await self.hass.services.async_call('leapmotor', service,
+                        {**extras.get(service, {}), 'vin': 'SYNTHETIC-B05', 'pin': '135790'}, blocking=True)
             execute.assert_not_awaited()
         self.assertEqual(eu_client.mock_calls, [])
         # Existing EU default targeting still executes against the EU coordinator.

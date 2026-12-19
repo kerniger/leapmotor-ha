@@ -1018,35 +1018,35 @@ async def _async_register_services(hass: HomeAssistant) -> None:
         schema=_with_pin(ENABLED_FIELDS),
     )
     _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "set_battery_preheat")
-    hass.services.async_register(
+    _register_eu_service(
         DOMAIN,
         "set_steering_wheel_heat",
         make_enabled_handler(STEERING_WHEEL_HEAT_ON_ACTION, STEERING_WHEEL_HEAT_OFF_ACTION),
         schema=_with_pin(ENABLED_FIELDS),
     )
     _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "set_steering_wheel_heat")
-    hass.services.async_register(
+    _register_eu_service(
         DOMAIN,
         "set_mirror_heat",
         make_enabled_handler(REARVIEW_MIRROR_HEAT_ON_ACTION, REARVIEW_MIRROR_HEAT_OFF_ACTION),
         schema=_with_pin(ENABLED_FIELDS),
     )
     _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "set_mirror_heat")
-    hass.services.async_register(
+    _register_eu_service(
         DOMAIN,
         "set_seat_comfort",
         handle_set_seat_comfort,
         schema=_with_pin(SET_SEAT_COMFORT_FIELDS),
     )
     _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "set_seat_comfort")
-    hass.services.async_register(
+    _register_eu_service(
         DOMAIN,
         "set_charging_schedule",
         handle_set_charging_schedule,
         schema=_with_pin(ENABLED_FIELDS),
     )
     _LOGGER.debug("Registered Leapmotor service %s.%s", DOMAIN, "set_charging_schedule")
-    hass.services.async_register(
+    _register_eu_service(
         DOMAIN,
         "send_destination",
         handle_send_destination,
