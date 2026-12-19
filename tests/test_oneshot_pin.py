@@ -43,13 +43,13 @@ class OneshotPinTests(unittest.TestCase):
         self.assertIsNone(api.oneshot_operation_password("   "))
         self.assertEqual(api.oneshot_operation_password(" 1234 "), "1234")
 
-    def test_redact_secrets_removes_only_substantial_values(self) -> None:
+    def test_redact_secrets_removes_supplied_values(self) -> None:
         message = f"remote failed for {SENTINEL} and code 0"
         self.assertEqual(
             api.redact_secrets(message, (SENTINEL, "12", None)),
             "remote failed for *** and code 0",
         )
-        self.assertIn("0", api.redact_secrets("code 0", ("0",)))
+        self.assertEqual("code ***", api.redact_secrets("code 0", ("0",)))
 
     def test_oneshot_pin_is_used_then_forgotten_and_not_logged(self) -> None:
         client, bodies = self._client()

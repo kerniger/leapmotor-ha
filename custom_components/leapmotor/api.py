@@ -86,6 +86,7 @@ from .model_helpers import (
     charging_plan_control_supported,
     VehicleStatusPathResolver,
     climate_off_payload,
+    climate_fan_speed_max,
     native_window_open_position,
     native_window_position,
     vehicle_status_path,
@@ -148,7 +149,7 @@ def redact_secrets(message: str, secrets: tuple[str | None, ...]) -> str:
         if secret is None:
             continue
         cleaned = str(secret).strip()
-        if len(cleaned) < 4:
+        if not cleaned:
             continue
         redacted = redacted.replace(cleaned, "***")
     return redacted
@@ -228,10 +229,23 @@ class LeapmotorApiClient:
             if not isinstance(secret, str):
                 continue
             cleaned = secret.strip()
-            if len(cleaned) < 4:
+            if not cleaned:
                 continue
             redacted = redacted.replace(cleaned, "***")
         return redacted
+
+    def _redact_pin_result(self, value: Any) -> Any:
+        """Remove PIN echoes from remote results before returning or remembering them."""
+        if isinstance(value, dict):
+            return {
+                key: self._redact_pin_text(item)
+                if key.lower() in {"message", "error", "reason", "pin", "operation_password", "operatepassword"}
+                else self._redact_pin_result(item) if isinstance(item, (dict, list)) else item
+                for key, item in value.items()
+            }
+        if isinstance(value, list):
+            return [self._redact_pin_result(item) for item in value]
+        return value
 
     def operation_password_for_vin(self, vin: str) -> str | None:
         """Return a one-shot PIN for this call, else the stored VIN or account PIN.
@@ -442,7 +456,9 @@ class LeapmotorApiClient:
         circle: str | None = None,
     ) -> dict[str, Any]:
         """Turn climate control on with optional mode, temperature and fan settings."""
+        vehicle = self._find_vehicle_by_vin(vin)
         params = _build_climate_payload(
+            fan_speed_max=climate_fan_speed_max(vehicle.func_config),
             temperature=temperature,
             mode=mode,
             windlevel=windlevel,
@@ -474,7 +490,9 @@ class LeapmotorApiClient:
         windshield_defrost: bool = False,
     ) -> dict[str, Any]:
         """Send a parameterised climate command."""
+        vehicle = self._find_vehicle_by_vin(vin)
         params = _build_climate_payload(
+            fan_speed_max=climate_fan_speed_max(vehicle.func_config),
             temperature=temperature,
             mode=mode,
             windlevel=fan_speed,
@@ -503,6 +521,7 @@ class LeapmotorApiClient:
         vehicle = self._find_vehicle_by_vin(vin)
         try:
             entry = _build_climate_schedule_entry(
+                fan_speed_max=climate_fan_speed_max(vehicle.func_config),
                 start_time=start_time,
                 mode=mode,
                 operate=operate,
@@ -562,6 +581,7 @@ class LeapmotorApiClient:
         vehicle = self._find_vehicle_by_vin(vin)
         try:
             datacontent = _build_prepare_car_datacontent(
+                fan_speed_max=climate_fan_speed_max(vehicle.func_config),
                 climate_enabled=climate_enabled,
                 mode=mode,
                 operate=operate,
@@ -621,6 +641,7 @@ class LeapmotorApiClient:
         vehicle = self._find_vehicle_by_vin(vin)
         try:
             entry = _build_prepare_car_schedule_entry(
+                fan_speed_max=climate_fan_speed_max(vehicle.func_config),
                 start_time=start_time,
                 climate_enabled=climate_enabled,
                 mode=mode,
@@ -1085,6 +1106,7 @@ class LeapmotorApiClient:
                         rights=item.get("rightList"),
                         abilities=[str(value) for value in item.get("abilities") or []],
                         module_rights=item.get("moduleRights"),
+                        func_config=item.get("funcConfig") if isinstance(item.get("funcConfig"), dict) else None,
                     )
                 )
         return vehicles
@@ -2013,8 +2035,10 @@ class LeapmotorApiClient:
             data = json.loads(body)
         except ValueError as exc:
             self._record_api_result(label, status_code=status_code, code=None, message="non_json")
-            safe_body = self._redact_pin_text(body[:200])
+            safe_body = self._redact_pin_text(body)[:200]
             raise LeapmotorApiError(f"{label} returned non-JSON response: {safe_body}") from exc
+        if label.startswith("remote"):
+            data = self._redact_pin_result(data)
         if isinstance(data.get("message"), str):
             data["message"] = self._redact_pin_text(data["message"])
         self._record_api_result(
@@ -2024,7 +2048,7 @@ class LeapmotorApiClient:
             message=data.get("message"),
         )
         if status_code != 200 or data.get("code") != 0:
-            message = self._redact_pin_text(data.get("message") or body[:200])
+            message = self._redact_pin_text(data.get("message") or body)[:200]
             if label == "login" and status_code == 200 and str(data.get("code")) == "302010108":
                 raise LeapmotorAuthError(f"Leapmotor login failed: {message}")
             if label == "remote verify":
@@ -2186,6 +2210,7 @@ def normalize_vehicle(
             "rights": vehicle.rights,
             "abilities": vehicle.abilities or [],
             "module_rights": vehicle.module_rights,
+            "climate_fan_speed_max": climate_fan_speed_max(vehicle.func_config),
         },
         "status": {
             "battery_percent": signal.get("1204"),
@@ -2574,6 +2599,7 @@ def _build_climate_schedule_entry(
     days: list[int] | None,
     enabled: bool,
     set_id: str | None,
+    fan_speed_max: int = 7,
 ) -> dict[str, Any]:
     """Build one climate pre-conditioning schedule entry for cmdId 171."""
     if mode not in {"cold", "hot", "nohotcold"}:
@@ -2582,8 +2608,8 @@ def _build_climate_schedule_entry(
         raise ValueError(f"Unsupported climate schedule operation: {operate}")
     if not 18 <= int(temperature) <= 32:
         raise ValueError(f"Climate schedule temperature must be 18..32: {temperature}")
-    if not 1 <= int(fan_speed) <= 7:
-        raise ValueError(f"Climate schedule fan speed must be 1..7: {fan_speed}")
+    if not 1 <= int(fan_speed) <= fan_speed_max:
+        raise ValueError(f"Climate schedule fan speed must be 1..{fan_speed_max}: {fan_speed}")
 
     normalized_days = _normalize_climate_schedule_days(days or [])
     now_ms = int(time.time() * 1000)
@@ -2652,11 +2678,13 @@ def _build_prepare_car_schedule_entry(
     days: list[int] | None,
     enabled: bool,
     set_id: str | None,
+    fan_speed_max: int = 7,
 ) -> dict[str, Any]:
     """Build one one-touch vehicle preparation schedule entry for cmdId 361."""
     now_ms = int(time.time() * 1000)
     return {
         "datacontent": _build_prepare_car_datacontent(
+            fan_speed_max=fan_speed_max,
             climate_enabled=climate_enabled,
             mode=mode,
             operate=operate,
@@ -2701,6 +2729,7 @@ def _build_prepare_car_datacontent(
     destination_address: str | None,
     destination_latitude: float | None,
     destination_longitude: float | None,
+    fan_speed_max: int = 7,
 ) -> dict[str, Any]:
     """Build the cmdId 360/361 datacontent bundle captured from the B10 app."""
     datacontent: dict[str, Any] = {}
@@ -2711,8 +2740,8 @@ def _build_prepare_car_datacontent(
             raise ValueError(f"Prepare-car operation must be manual or auto: {operate}")
         if not 18 <= int(temperature) <= 32:
             raise ValueError(f"Prepare-car temperature must be 18..32: {temperature}")
-        if not 1 <= int(fan_speed) <= 7:
-            raise ValueError(f"Prepare-car fan speed must be 1..7: {fan_speed}")
+        if not 1 <= int(fan_speed) <= fan_speed_max:
+            raise ValueError(f"Prepare-car fan speed must be 1..{fan_speed_max}: {fan_speed}")
         datacontent["air_condition"] = {
             "mode": mode,
             "temperature": str(int(temperature)),
@@ -3006,6 +3035,7 @@ def _build_climate_payload(
     windlevel: int | None,
     circle: str | None,
     operate: str,
+    fan_speed_max: int = 7,
 ) -> dict[str, str]:
     """Build the cmd_id=170 climate payload used by the official app."""
     resolved_mode = mode or "nohotcold"
@@ -3021,8 +3051,8 @@ def _build_climate_payload(
         raise LeapmotorApiError("Climate circulation must be one of: in, out.")
     if resolved_temperature < 18 or resolved_temperature > 32:
         raise LeapmotorApiError("Climate temperature must be between 18 and 32.")
-    if resolved_windlevel < 1 or resolved_windlevel > 7:
-        raise LeapmotorApiError("Climate fan level must be between 1 and 7.")
+    if resolved_windlevel < 1 or resolved_windlevel > fan_speed_max:
+        raise LeapmotorApiError(f"Climate fan level must be between 1 and {fan_speed_max}.")
 
     return {
         "circle": resolved_circle,

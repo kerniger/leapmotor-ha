@@ -20,6 +20,31 @@ WINDOW_POSITION_SCALE = {
 }
 
 
+def climate_fan_speed_max(func_config: object) -> int:
+    """Allow measured extra levels only with a valid per-vehicle declaration.
+
+    B10/B05 observations in MATE-API#9 establish levels up to nine.
+    Keep the existing seven-level contract when metadata is missing or invalid.
+    """
+    if not isinstance(func_config, dict) or func_config.get("valid") is not True:
+        return 7
+    hvac = func_config.get("HVAC")
+    fan = hvac.get("fan") if isinstance(hvac, dict) else None
+    if not isinstance(fan, dict):
+        return 7
+    bounds = []
+    for key in ("min", "max"):
+        value = fan.get(key)
+        if isinstance(value, bool) or not isinstance(value, (str, int)):
+            return 7
+        text = str(value)
+        if not text.isascii() or not text.isdecimal() or len(text) > 9:
+            return 7
+        bounds.append(int(text))
+    low, high = bounds
+    return min(9, max(7, high)) if 0 < low <= high else 7
+
+
 class VehicleStatusPathResolver:
     """Remember the working model-specific status path for each VIN."""
 

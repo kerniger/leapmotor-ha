@@ -107,3 +107,5 @@ jobs:
           python -m pip show homeassistant | grep '^Version:'
       - name: Test diagnostics, entity defaults and T03 service boundary offline
         run: python tools/ha_issue_runtime.py -v
+      - name: Test optional PIN platform setup offline
+        run: python tools/ha_pin_runtime.py -v

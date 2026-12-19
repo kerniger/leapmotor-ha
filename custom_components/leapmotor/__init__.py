@@ -102,7 +102,7 @@ SET_CLIMATE_FIELDS = vol.Schema(
     {
         vol.Required("mode"): vol.In(("cold", "hot", "wind", "nohotcold")),
         vol.Optional("temperature", default=26): vol.All(vol.Coerce(int), vol.Range(min=18, max=32)),
-        vol.Optional("fan_speed", default=3): vol.All(vol.Coerce(int), vol.Range(min=1, max=7)),
+        vol.Optional("fan_speed", default=3): vol.All(vol.Coerce(int), vol.Range(min=1, max=9)),
         vol.Optional("recirculate", default=False): bool,
         vol.Optional("windshield_defrost", default=False): bool,
         vol.Optional("vin"): str,
@@ -163,7 +163,7 @@ SET_CLIMATE_SCHEDULE_FIELDS = vol.Schema(
         vol.Optional("mode", default="nohotcold"): vol.In(("cold", "hot", "nohotcold")),
         vol.Optional("operate", default="manual"): vol.In(("manual", "auto")),
         vol.Optional("temperature", default=26): vol.All(vol.Coerce(int), vol.Range(min=18, max=32)),
-        vol.Optional("fan_speed", default=4): vol.All(vol.Coerce(int), vol.Range(min=1, max=7)),
+        vol.Optional("fan_speed", default=4): vol.All(vol.Coerce(int), vol.Range(min=1, max=9)),
         vol.Optional("recirculate", default=False): bool,
         vol.Optional("windshield_defrost", default=False): bool,
         vol.Optional("days", default=[]): _schedule_days,
@@ -179,7 +179,7 @@ PREPARE_CAR_BASE_FIELDS = {
     vol.Optional("mode", default="cold"): vol.In(("cold", "hot", "nohotcold")),
     vol.Optional("operate", default="manual"): vol.In(("manual", "auto")),
     vol.Optional("temperature", default=18): vol.All(vol.Coerce(int), vol.Range(min=18, max=32)),
-    vol.Optional("fan_speed", default=7): vol.All(vol.Coerce(int), vol.Range(min=1, max=7)),
+    vol.Optional("fan_speed", default=7): vol.All(vol.Coerce(int), vol.Range(min=1, max=9)),
     vol.Optional("recirculate", default=True): bool,
     vol.Optional("windshield_defrost", default=False): bool,
     vol.Optional("driver_seat", default="off"): vol.In(("off", "heat", "ventilation")),
@@ -590,7 +590,7 @@ async def _async_register_services(hass: HomeAssistant) -> None:
                 success=False,
                 error=message,
             )
-            raise HomeAssistantError(message) from exc
+            raise HomeAssistantError(message) from None
 
         coordinator.record_remote_action(
             target_vin,
@@ -768,7 +768,7 @@ async def _async_register_services(hass: HomeAssistant) -> None:
                 success=False,
                 error=message,
             )
-            raise HomeAssistantError(message) from exc
+            raise HomeAssistantError(message) from None
 
         coordinator.record_remote_action(
             target_vin,
@@ -858,7 +858,7 @@ async def _async_register_services(hass: HomeAssistant) -> None:
                 success=False,
                 error=message,
             )
-            raise HomeAssistantError(message) from exc
+            raise HomeAssistantError(message) from None
         coordinator.record_remote_action(
             target_vin,
             method_name,
@@ -891,7 +891,7 @@ async def _async_register_services(hass: HomeAssistant) -> None:
                 success=False,
                 error=message,
             )
-            raise HomeAssistantError(message) from exc
+            raise HomeAssistantError(message) from None
         coordinator.record_remote_action(
             target_vin,
             "set_charging_schedule",

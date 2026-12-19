@@ -271,7 +271,7 @@ lock and unlock when the PIN should not be stored.
 `windows_open` / `windows_close` accept optional `value` from `0` to `100`.
 `sunshade_open` / `sunshade_close` accept optional `value` from `0` to `10`.
 `set_climate` requires `mode` (`cold`, `hot`, `wind`, or `nohotcold`) and accepts optional
-`temperature` (`18` to `32`), `fan_speed` (`1` to `7`), `recirculate`, and
+`temperature` (`18` to `32`), `fan_speed` (`1` to `7`, or up to `9` when declared by the vehicle), `recirculate`, and
 `windshield_defrost`.
 `set_climate_schedule` replaces all climate pre-conditioning schedules with one
 entry. `start_time` must be in the future in the vehicle/app local time; `days`
