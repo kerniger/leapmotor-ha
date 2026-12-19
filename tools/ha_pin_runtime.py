@@ -55,7 +55,6 @@ def _vehicle_payload(vin: str) -> dict:
     }
 
 
-@unittest.skipUnless(homeassistant is not None, "homeassistant is not installed")
 class RealHomeAssistantLoadTests(unittest.TestCase):
     """Import every integration module and set up its platforms in Home Assistant."""
 
@@ -193,6 +192,11 @@ class RealHomeAssistantLoadTests(unittest.TestCase):
         )
         await hass.config_entries.async_add(entry)
         self.assertEqual(entry.state, ConfigEntryState.LOADED)
+
+
+RealHomeAssistantLoadTests = unittest.skipUnless(
+    homeassistant is not None, "homeassistant is not installed"
+)(RealHomeAssistantLoadTests)
 
 
 if __name__ == "__main__":
