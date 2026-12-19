@@ -57,14 +57,19 @@ def window_open_state(
 
 
 def vehicle_precludes_charging(signals: dict[str, object]) -> bool:
-    """Return whether motion or physical READY makes charging impossible."""
+    """Reject motion; READY only excludes charging without a connected cable.
+
+    A parked A10 can fast-charge with READY and climate on (#89). Explicit
+    cable states still need current/time checks before reporting charging.
+    """
     gear = _safe_int(signals.get("1010"))
     speed = _safe_float(signals.get("1319"))
     vehicle_ready = nonzero_state(signals.get("1258"))
+    connected = _safe_int(signals.get("1149")) in {1, 2, 3, 4}
     return (
         gear in {1, 2, 3}
         or (speed is not None and speed > 0)
-        or vehicle_ready is True
+        or (vehicle_ready is True and not connected)
     )
 
 
