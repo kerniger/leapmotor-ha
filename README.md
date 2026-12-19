@@ -9,13 +9,13 @@ This repository is the cleaned public version of the project. It does not
 contain client certificates, private keys, captured tokens, account data,
 research logs, or reverse-engineering workfiles.
 
-## China support: 0.8.0b4 prerelease
+## China support: 0.8.0b5 prerelease
 
-**[Download the EU/CN beta 0.8.0b4](https://github.com/kerniger/leapmotor-ha/releases/tag/v0.8.0b4)**
+**[Download the EU/CN beta 0.8.0b5](https://github.com/kerniger/leapmotor-ha/releases/tag/v0.8.0b5)**
 
 The beta adds **China / Rest of the World** to setup within the existing
 Leapmotor integration. Existing EU entries retain their configuration and entity
-identities. **0.7.5 is the stable release; CN support is experimental.**
+identities. **0.7.6 is the stable release; CN support is experimental.**
 
 | Region | Available in the beta |
 | --- | --- |
@@ -30,14 +30,28 @@ outstanding. A previous standalone CN gateway connection failure remains
 unresolved, so successful cloud connectivity is not guaranteed.
 
 **Install:** Back up Home Assistant, open Leapmotor in HACS, choose
-**Redownload**, enable prerelease versions if needed, select **0.8.0b4**, and
+**Redownload**, enable prerelease versions if needed, select **0.8.0b5**, and
 restart Home Assistant. Alternatively, use the release asset `leapmotor-ha.zip`.
 The standalone `leapmotor_cn` beta is not migrated automatically; disable its
 entry before setting up the same CN account in the shared integration.
 
-Read the [CN setup, limitations and rollback guide](https://github.com/kerniger/leapmotor-ha/blob/v0.8.0b4/docs/cn/README.md).
+Read the [CN setup, limitations and rollback guide](https://github.com/kerniger/leapmotor-ha/blob/v0.8.0b5/docs/cn/README.md).
 For feedback, include model/year, HA version and the failing step or missing
 entities. Never post session JSON, credentials, VINs or raw locations.
+
+## December maintenance fixes
+
+[Stable 0.7.6](https://github.com/kerniger/leapmotor-ha/releases/tag/v0.7.6) and
+[EU/CN beta 0.8.0b5](https://github.com/kerniger/leapmotor-ha/releases/tag/v0.8.0b5)
+restore parked charging with READY on when a cable is explicitly connected,
+and recognize the reported B10 idle AC-cable combination for EVCC B.
+A vehicle PIN can be supplied for one action without storing it in integration
+configuration; existing stored-PIN behavior remains available. The lock dialog
+prompts for a code when none is stored. Controls that cannot prompt explain the
+matching action to use. A literal PIN in an automation or script is stored by HA.
+Climate commands accept fan levels 8/9 only with a valid per-vehicle cloud
+declaration. See the [upstream review](docs/upstream-review-20261219.md) for
+Marco/Mate findings, adopted behavior and remaining candidates.
 
 ## October 22 follow-up
 

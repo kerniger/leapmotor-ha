@@ -106,11 +106,11 @@ class RealHomeAssistantLoadTests(unittest.TestCase):
                 hass, [{"type": "homeassistant"}], []
             )
             await asyncio.wait_for(
-                self._setup_entry(hass, payloads, "nopin@example.com", "VIN-NO-PIN", ""),
+                self._setup_entry(hass, payloads, "synthetic-no-pin", "VIN-NO-PIN", ""),
                 30,
             )
             await asyncio.wait_for(
-                self._setup_entry(hass, payloads, "stored@example.com", "VIN-STORED", "1111"),
+                self._setup_entry(hass, payloads, "synthetic-stored", "VIN-STORED", "1111"),
                 30,
             )
             await asyncio.wait_for(hass.async_block_till_done(), 20)
