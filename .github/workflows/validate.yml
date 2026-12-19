@@ -118,3 +118,5 @@ jobs:
         run: python tools/ha_region_runtime.py -v
       - name: Test diagnostics, entity defaults and T03 service boundary offline
         run: python tools/ha_issue_runtime.py -v
+      - name: Test optional PIN platform setup offline
+        run: python tools/ha_pin_runtime.py -v

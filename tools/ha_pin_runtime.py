@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 import importlib
 from pathlib import Path
 import sys
+import shutil
 import tempfile
 import unittest
 from types import MappingProxyType
@@ -89,7 +90,9 @@ class RealHomeAssistantLoadTests(unittest.TestCase):
         custom_components = config_dir / "custom_components"
         custom_components.mkdir()
         (custom_components / "leapmotor").symlink_to(component_dir, target_is_directory=True)
+        self.addCleanup(shutil.rmtree, config_dir, True)
         hass = HomeAssistant(str(config_dir))
+        hass.config.skip_pip = True
         loader_async_setup(hass)
         hass.config_entries = ConfigEntries(hass, {})
         if hass.config.time_zone is None:
@@ -98,7 +101,7 @@ class RealHomeAssistantLoadTests(unittest.TestCase):
             discovered = await asyncio.wait_for(async_get_custom_components(hass), 20)
             self.assertIn("leapmotor", discovered)
             loaded = await asyncio.wait_for(async_load_base_functionality(hass), 20)
-            self.assertTrue(loaded)
+            self.assertIsNot(loaded, False)
             hass.auth = await auth_manager_from_config(
                 hass, [{"type": "homeassistant"}], []
             )

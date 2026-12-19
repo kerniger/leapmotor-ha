@@ -183,7 +183,7 @@ class LeapmotorChargeLimitNumber(
                 success=False,
                 error=message,
             )
-            raise HomeAssistantError(message) from exc
+            raise HomeAssistantError(message) from None
 
         self.coordinator.record_remote_action(
             self.vin,
@@ -289,7 +289,7 @@ class LeapmotorSeatComfortNumber(
                 success=False,
                 error=message,
             )
-            raise HomeAssistantError(message) from exc
+            raise HomeAssistantError(message) from None
 
         self.coordinator.record_remote_action(
             self.vin,
